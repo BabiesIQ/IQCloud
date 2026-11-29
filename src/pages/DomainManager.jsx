@@ -6,7 +6,7 @@ import {useLocale} from '@/i18n/LocaleProvider';
 
 export const route={path:'/domains/:instanceId',layout:'owner',access:'authenticated'};
 const hostPattern=/^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
-function goodHost(value){const host=value.trim().toLowerCase();return hostPattern.test(host)&&!host.endsWith('.babiesiq.tech')&&host!=='babiesiq.tech'&&!host.endsWith('.railway.app')&&!host.endsWith('.proxy.rlwy.net')}
+function goodHost(value){const host=value.trim().toLowerCase();return hostPattern.test(host)&&(host==='test.babiesiq.tech'||(!host.endsWith('.babiesiq.tech')&&host!=='babiesiq.tech'))&&!host.endsWith('.railway.app')&&!host.endsWith('.proxy.rlwy.net')}
 function validPort(value){const n=Number(value);return Number.isInteger(n)&&n>=1&&n<=65535&&n!==22}
 const getPath=id=>'/api/v1/instances/'+encodeURIComponent(id)+'/domains';
 function Record({record,onCopy}){
