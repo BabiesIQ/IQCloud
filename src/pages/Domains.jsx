@@ -20,7 +20,7 @@ export default function Domains(){
  useEffect(()=>{refresh()},[]);
  return <main className="mx-auto max-w-4xl pb-20">
   <Link to="/dashboard" className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft size={16}/> Dashboard</Link>
-  <div className="mt-6 flex items-start gap-3"><div className="rounded-2xl bg-emerald-500/10 p-3 text-emerald-500"><Globe2 size={23}/></div><div className="flex-1"><p className="text-xs font-semibold uppercase tracking-[.15em] text-emerald-500">Networking</p><h1 className="mt-1 text-3xl font-semibold">Domains</h1><p className="mt-2 text-sm leading-6 text-muted-foreground">Select a VPS, enter the HTTP port your website uses, then connect your own domain and verify its DNS records.</p></div></div>
+  <div className="mt-6 flex items-start gap-3"><div className="rounded-2xl bg-emerald-500/10 p-3 text-emerald-500"><Globe2 size={23}/></div><div className="flex-1"><p className="text-xs font-semibold uppercase tracking-[.15em] text-emerald-500">Networking</p><h1 className="mt-1 text-3xl font-semibold">Domains</h1><p className="mt-2 text-sm leading-6 text-muted-foreground">Select a running VPS and connect your own domain through the shared HTTP gateway. New connections leave the VPS deployment and its filesystem unchanged.</p></div></div>
   <div className="mt-8 flex items-center justify-between"><h2 className="font-semibold">Your VPS</h2><button onClick={refresh} disabled={working} className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm disabled:opacity-40"><RefreshCw size={15}/> Refresh</button></div>
   {error&&<p role="alert" className="mt-4 rounded-xl border border-red-500/40 p-4 text-sm text-red-500">{error}</p>}
   <div className="mt-4 space-y-3">
