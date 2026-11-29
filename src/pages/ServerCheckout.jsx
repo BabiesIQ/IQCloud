@@ -34,9 +34,11 @@ export default function ServerCheckout(){
  const [paypalReturnProcessing,setPayPalReturnProcessing]=useState(false);
  const paypalReturnClaimed=useRef(false);
  const busy=useRef(false);
- const quote=draft?termQuote(draft.ram,draft.cpu,months,isInternational):null;
+ const billingRAM=isRenewal&&draft?.billingRAM?draft.billingRAM:draft?.ram;
+ const billingCPU=isRenewal&&draft?.billingCPU?draft.billingCPU:draft?.cpu;
+ const quote=draft?termQuote(billingRAM,billingCPU,months,isInternational):null;
  const displayedQuote=order?.quote||quote;
- const highCapacity=Boolean(draft&&(draft.ram>8||draft.cpu>8));
+ const highCapacity=Boolean(draft&&(billingRAM>8||billingCPU>8));
  const [capacityStatus,setCapacityStatus]=useState({checked:false,purchasable:false});
  const paymentBlocked=highCapacity&&(!capacityStatus.checked||!capacityStatus.purchasable);
  useEffect(()=>{
@@ -44,7 +46,7 @@ export default function ServerCheckout(){
   let active=true;
   setCapacityStatus({checked:false,purchasable:false});
   apiRequest('/api/v1/instances/quote',{method:'POST',body:{
-   ram:draft.ram,cpu:draft.cpu,region:draft.region,os:draft.os,billingMonths:months,
+   ram:billingRAM,cpu:billingCPU,region:draft.region,os:draft.os,billingMonths:months,
   }}).then(result=>{if(active)setCapacityStatus({checked:true,purchasable:result.purchasable===true})})
    .catch(()=>{if(active)setCapacityStatus({checked:true,purchasable:false})});
   return()=>{active=false};
@@ -193,7 +195,8 @@ export default function ServerCheckout(){
     {isRenewal&&draft.validUntil&&<p className="mt-4 rounded-xl bg-muted p-3 text-sm">{t('Current validity ends:')} <strong>{new Date(draft.validUntil).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}</strong>{t('. Renewals extend from the later of now or the current expiry.')}</p>}
    </div>
    <div className="rounded-2xl border bg-card p-6">
-    <BillingTermPicker months={months} onChange={value=>{setMonths(value);setError('')}} ram={draft.ram} cpu={draft.cpu} disabled={Boolean(order)||paying}/>
+    {isRenewal&&(billingRAM!==draft.ram||billingCPU!==draft.cpu)&&<p className="text-xs text-muted-foreground">Administrative capacity change: renewal remains on your original {billingRAM} GB RAM / {billingCPU} vCPU billing plan.</p>}
+    <BillingTermPicker months={months} onChange={value=>{setMonths(value);setError('')}} ram={billingRAM} cpu={billingCPU} disabled={Boolean(order)||paying}/>
     {order&&<p className="mt-2 text-xs text-muted-foreground">{t('Your secure order is locked to this billing term. Do not create another order to change validity.')} ({order.gateway==='paypal'?'PayPal':'Razorpay'})</p>}
     <div className="mt-6 space-y-3 rounded-xl bg-muted/50 p-5 text-sm">
      <div className="flex justify-between"><span>{t('Monthly price')} × {displayedQuote.months} {t(displayedQuote.months===1?'month':'months')}</span><span>{(order?formatINR:formatPaise)(displayedQuote.subtotalPaise)}</span></div>
