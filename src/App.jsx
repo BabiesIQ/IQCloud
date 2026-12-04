@@ -208,7 +208,7 @@ function Auth({ signup = false }) {
   const requestedNext=safeAuthDestination(new URLSearchParams(window.location.search).get('next'))||(googleError?pendingAuthDestination():'');
   const nextPath=restoreAuthDestination(requestedNext);
   const nextQuery=requestedNext?'?next='+encodeURIComponent(requestedNext):'';
-  const startGoogle=()=>{const ref=captureReferral();const prefs=getPreferences();const query=new URLSearchParams({lang:prefs.language});if(ref)query.set('ref',ref);if(requestedNext)query.set('next',requestedNext);try{if(requestedNext)sessionStorage.setItem('iqcloud:rewards-return',requestedNext)}catch{}window.location.assign(prefs.apiBaseUrl+'/api/v1/auth/google/start?'+query)};
+  const startGoogle=()=>{const ref=captureReferral();const prefs=getPreferences();const query=new URLSearchParams({lang:prefs.language,completion:'1'});if(ref)query.set('ref',ref);if(requestedNext)query.set('next',requestedNext);try{if(requestedNext)sessionStorage.setItem('iqcloud:rewards-return',requestedNext)}catch{}window.location.assign(prefs.apiBaseUrl+'/api/v1/auth/google/start?'+query)};
   async function submit(e) {
     e.preventDefault(); setBusy(true); setError('');
     try {

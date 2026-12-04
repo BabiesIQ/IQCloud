@@ -9,3 +9,10 @@ test('known internal routes only',()=>{
  assert.equal(safeAuthDestination('/dashboard/checkout?token=ABC&paypalReturn=1',{local:true}),'/dashboard/checkout?paypalReturn=1&token=ABC');
  assert.equal(isProtectedPath('/settings'),true);assert.equal(isProtectedPath('/docs'),false);
 });
+
+test('trailing slash and case variants cannot bypass the session gate',()=>{
+ assert.equal(isProtectedPath('/Dashboard/'),true);
+ assert.equal(isProtectedPath('/SETTINGS/'),true);
+ assert.equal(safeAuthDestination('/Dashboard/Rewards/?tab=partners'),'/dashboard/rewards?tab=partners');
+ assert.equal(safeAuthDestination('/dashboard%2frewards/'),'');
+});

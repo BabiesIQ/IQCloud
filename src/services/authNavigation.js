@@ -4,11 +4,13 @@ aliases.set('/instances','/dashboard');
 const id=/^[a-f0-9]{32}$/;
 const dynamic=/^\/(?:domains\/[a-f0-9]{32}|dashboard\/instances\/[a-f0-9]{32}\/reset-password)$/;
 const STORE='iqcloud:auth-return:v2';
-export function isProtectedPath(path){return routes.has(path)||aliases.has(path)||dynamic.test(path)||/^\/(?:domains\/[^/]+|dashboard\/instances\/[^/]+\/reset-password)$/.test(path)}
+function normalizedRoute(path){return path==='/'?path:path.replace(/\/+$/,'').toLowerCase()}
+export function isProtectedPath(path){const canonical=normalizedRoute(path);return routes.has(canonical)||aliases.has(canonical)||dynamic.test(canonical)||/^\/(?:domains\/[^/]+|dashboard\/instances\/[^/]+\/reset-password)$/.test(canonical)}
 export function safeAuthDestination(raw,{local=false}={}){
  if(typeof raw!=='string'||raw.length>1500||!raw.startsWith('/')||raw.startsWith('//')||/[\\\r\n\t#]/.test(raw))return '';
  const split=raw.indexOf('?'),path=split<0?raw:raw.slice(0,split);
- const canonical=aliases.get(path)||path;
+ const normalized=normalizedRoute(path);
+ const canonical=aliases.get(normalized)||normalized;
  if(!routes.has(canonical)&&!dynamic.test(canonical))return '';
  const q=new URLSearchParams(split<0?'':raw.slice(split+1)),out=new URLSearchParams();
  for(const [key,v] of q){
