@@ -893,6 +893,15 @@ Object.assign(dictionaries.hi,{
   "Manage your choices": "अपनी पसंद बदलें",
   "You can change your preferences at any time using Cookie preferences. Clearing browser storage may sign you out or remove your saved choices.": "कुकी की पसंद से आप किसी भी समय अपनी सेटिंग बदल सकते हैं। ब्राउज़र स्टोरेज साफ़ करने से आप लॉग आउट हो सकते हैं या सहेजी गई पसंद हट सकती है।"
 });
+Object.assign(dictionaries.hi,{
+  "First purchase referral discount": "पहली खरीद पर रेफ़रल छूट",
+  "Checking referral eligibility…": "रेफ़रल पात्रता की जाँच हो रही है…",
+  "Eligible new customers can receive 10% off their first website purchase. Free VPS claims are not active yet.": "पात्र नए ग्राहकों को वेबसाइट पर पहली खरीद पर 10% छूट मिल सकती है। मुफ़्त VPS लेने की सुविधा अभी शुरू नहीं हुई है।",
+  "Check first-purchase discount eligibility at checkout. Free VPS claims are not active yet.": "पहली खरीद पर छूट की पात्रता भुगतान पेज पर देखें। मुफ़्त VPS लेने की सुविधा अभी शुरू नहीं हुई है।",
+  "10% first-purchase referral discount": "पहली खरीद पर 10% रेफ़रल छूट",
+  "Eligible new customers using a referral link. One discounted order per account; renewals and developer orders are excluded.": "रेफ़रल लिंक से आने वाले पात्र नए ग्राहकों के लिए। हर खाते में केवल एक छूट वाला ऑर्डर; नवीनीकरण और डेवलपर ऑर्डर शामिल नहीं हैं।",
+  "Resume your existing discounted checkout or contact support before creating another payment.": "दूसरा भुगतान शुरू करने से पहले अपना मौजूदा छूट वाला ऑर्डर पूरा करें या सहायता टीम से संपर्क करें।"
+});
 export const UI_DICTIONARIES=dictionaries;
 export const PROTECTED_BRANDS=Object.freeze(["BabiesIQ Cloud","BabiesIQ","Razorpay","PayPal","Cloudflare","Ubuntu","Debian"]);
 export function keepBrandTerms(source,translated){

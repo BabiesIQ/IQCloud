@@ -32,7 +32,7 @@ export default function ReferralOverview() {
   {!data&&!error&&<p role="status">{t('Loading…')}</p>}
   {error&&<p role="alert" className="text-amber-600">{t(error)}</p>}
   {data&&<>
-   <p className="rounded-xl border p-4 text-sm">{t('Referral tracking is available. Discounts and rewards are not active yet.')}</p>
+   <p className="rounded-xl border p-4 text-sm">{t(data.discountActive?'Eligible new customers can receive 10% off their first website purchase. Free VPS claims are not active yet.':'Referral tracking is available. Discounts and rewards are not active yet.')}</p>
    <div className="rounded-xl border p-4">
     <label htmlFor="referral-link" className="text-sm font-medium">{t('Your referral link')}</label>
     <div className="mt-2 flex flex-wrap gap-2"><input id="referral-link" readOnly value={data.link} className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2 text-sm" onFocus={e=>e.target.select()}/><button type="button" onClick={copy} className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">{t(copied?'Copied':'Copy')}</button></div>

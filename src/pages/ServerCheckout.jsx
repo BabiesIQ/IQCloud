@@ -36,11 +36,26 @@ export default function ServerCheckout(){
  const busy=useRef(false);
  const billingRAM=isRenewal&&draft?.billingRAM?draft.billingRAM:draft?.ram;
  const billingCPU=isRenewal&&draft?.billingCPU?draft.billingCPU:draft?.cpu;
- const quote=draft?termQuote(billingRAM,billingCPU,months,isInternational):null;
+ const baseQuote=draft?termQuote(billingRAM,billingCPU,months,isInternational):null;
+ const referralKey=instanceId+'|'+months+'|'+country;
+ const [referral,setReferral]=useState(null);
+ const referralReady=isRenewal||referral?.key===referralKey;
+ const referralBlocked=!isRenewal&&(!referralReady||referral?.blocked);
+ const quote=!isRenewal&&referralReady&&referral?.quote?referral.quote:baseQuote;
  const displayedQuote=order?.quote||quote;
+ const reservedMethod=referralReady?referral?.reservedMethod:null;
+ useEffect(()=>{
+  if(!draft||isRenewal)return;
+  const ctrl=new AbortController();
+  const query=new URLSearchParams({draftId:instanceId,months:String(months),country});
+  apiRequest('/api/v1/referrals/discount?'+query,{signal:ctrl.signal}).then(value=>{if(!ctrl.signal.aborted)setReferral({...value,key:referralKey})}).catch(e=>{
+   if(!ctrl.signal.aborted)setReferral({key:referralKey,blocked:true,message:e.message||'Unable to verify referral eligibility. Refresh before paying.'});
+  });
+  return()=>ctrl.abort();
+ },[draft,isRenewal,referralKey,instanceId,months,country]);
  const highCapacity=Boolean(draft&&(billingRAM>8||billingCPU>8));
  const [capacityStatus,setCapacityStatus]=useState({checked:false,purchasable:false});
- const paymentBlocked=highCapacity&&(!capacityStatus.checked||!capacityStatus.purchasable);
+ const paymentBlocked=referralBlocked||(highCapacity&&(!capacityStatus.checked||!capacityStatus.purchasable));
  useEffect(()=>{
   if(!draft||!highCapacity){setCapacityStatus({checked:true,purchasable:true});return}
   let active=true;
@@ -103,7 +118,7 @@ export default function ServerCheckout(){
   })();
  },[isInternational,draft,loading,instanceId]);
  async function payWithPayPal(){
-  if(paymentBlocked){setError('This high-capacity plan is not verified for payment. No payment was created.');return}
+  if(paymentBlocked||reservedMethod==='guest_card'){setError('Checkout selection is not available. Resume your existing payment or refresh.');return}
   if(!paypalStatus.ready||!draft||!quote){setError(paypalStatus.reason||'PayPal checkout is not ready.');return}
   if(isRenewal&&draft.status==='expired'&&!riskAcknowledged){
    setError('Please acknowledge that expired VPS containers may lose temporary files before renewing.');return;
@@ -132,7 +147,7 @@ export default function ServerCheckout(){
  }
  async function pay(){
   if(busy.current||!draft||!quote||paymentUncertain)return;
-  if(paymentBlocked){setError('This high-capacity plan cannot be charged until capacity verification is complete. No payment was created.');return;}
+  if(paymentBlocked){setError('Checkout selection is not available. Resume your existing payment or refresh.');return;}
   if(isInternational){await payWithPayPal();return;}
   if(isRenewal&&draft.status==='expired'&&!riskAcknowledged){
    setError('Please confirm that you understand ephemeral data can be lost when a stopped instance is redeployed.');return;
@@ -200,7 +215,10 @@ export default function ServerCheckout(){
     {order&&<p className="mt-2 text-xs text-muted-foreground">{t('Your secure order is locked to this billing term. Do not create another order to change validity.')} ({order.gateway==='paypal'?'PayPal':'Razorpay'})</p>}
     <div className="mt-6 space-y-3 rounded-xl bg-muted/50 p-5 text-sm">
      <div className="flex justify-between"><span>{t('Monthly price')} × {displayedQuote.months} {t(displayedQuote.months===1?'month':'months')}</span><span>{(order?formatINR:formatPaise)(displayedQuote.subtotalPaise)}</span></div>
-     <div className="flex justify-between font-semibold text-emerald-600 dark:text-emerald-400"><span>{t('Discount')} ({displayedQuote.discountPercent}%)</span><span>- {(order?formatINR:formatPaise)(displayedQuote.discountPaise)}</span></div>
+     <div className="flex justify-between font-semibold text-emerald-600 dark:text-emerald-400"><span>{t('Discount')} ({displayedQuote.discountPercent}%)</span><span>- {(order?formatINR:formatPaise)(displayedQuote.discountPaise-(displayedQuote.referralDiscountPaise||0))}</span></div>
+     {!!displayedQuote.referralDiscountPaise&&<div className="flex justify-between font-semibold text-emerald-600 dark:text-emerald-400"><span>{t('First purchase referral discount')} (10%)</span><span>- {(order?formatINR:formatPaise)(displayedQuote.referralDiscountPaise)}</span></div>}
+     {!referralReady&&<p role="status" className="text-xs text-muted-foreground">{t('Checking referral eligibility…')}</p>}
+     {referralReady&&referral?.blocked&&<p role="alert" className="text-xs text-amber-600">{t(referral.message)}</p>}
      <div className="flex justify-between border-t pt-3 text-lg font-bold"><span>Total payable</span><span>{(order?formatINR:formatPaise)(displayedQuote.totalPaise)}</span></div>
     </div>
     {isInternational&&<div className="mt-4 rounded-xl border border-amber-500/40 p-4 text-sm text-muted-foreground">
@@ -227,7 +245,7 @@ export default function ServerCheckout(){
        country={country} currency={suggestedPayPalCurrency}
        draftId={instanceId} billingMonths={months} kind={isRenewal?'renewal':'new'}
        totalINRPaise={quote.totalPaise}
-       disabled={paymentBlocked||paying||paymentUncertain||paypalReturnProcessing||loading||(isRenewal&&draft.status==='expired'&&!riskAcknowledged)}
+       disabled={paymentBlocked||reservedMethod==='paypal'||paying||paymentUncertain||paypalReturnProcessing||loading||(isRenewal&&draft.status==='expired'&&!riskAcknowledged)}
        onOrder={result=>setOrder(result)}
        onCapture={()=>navigate('/dashboard',{replace:true})}
        onFailure={message=>{setPaymentUncertain(true);setError(message)}}
@@ -241,7 +259,7 @@ export default function ServerCheckout(){
         </div>
         <span className="inline-flex items-center rounded-lg bg-[#e6f2ff] px-3 py-1.5 text-lg font-black italic tracking-tight text-[#003087]" aria-label="PayPal">PayPal</span>
        </div>
-       <button type="button" disabled={paymentBlocked||paying||paymentUncertain||!paypalStatus.ready||paypalReturnProcessing} onClick={pay} className="mt-4 flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#0070ba] px-4 py-3 font-semibold text-white transition-colors hover:bg-[#005c99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0070ba] disabled:cursor-not-allowed disabled:opacity-50">
+       <button type="button" disabled={paymentBlocked||reservedMethod==='guest_card'||paying||paymentUncertain||!paypalStatus.ready||paypalReturnProcessing} onClick={pay} className="mt-4 flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#0070ba] px-4 py-3 font-semibold text-white transition-colors hover:bg-[#005c99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0070ba] disabled:cursor-not-allowed disabled:opacity-50">
         {paying?t('Opening PayPal…'):paypalStatus.ready?t('Continue with PayPal')+' · '+actualPayPalCurrency:t('PayPal checkout not yet active')}
        </button>
       </section>

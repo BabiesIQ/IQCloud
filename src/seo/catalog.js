@@ -199,9 +199,9 @@ const base=[
   {
     "path": "/rewards",
     "title": "Free VPS Referral Program Preview | BabiesIQ Cloud",
-    "description": "Explore planned referral rewards, milestone tiers and the proposed 10% first-purchase discount. Rewards and discounts are not active yet.",
+    "description": "Explore planned referral rewards and 10% first-purchase discount eligibility. Free VPS claims are not active yet.",
     "heading": "Invite friends. Earn free VPS rewards.",
-    "intro": "Referral tracking is available. Discounts and rewards are not active yet."
+    "intro": "Check first-purchase discount eligibility at checkout. Free VPS claims are not active yet."
   },
   {
     "path": "/affiliate",
@@ -222,14 +222,14 @@ const base=[
     "title": "Invitation Guide | BabiesIQ Cloud",
     "description": "Learn how referral links, verified signups and eligible payments are tracked in the referral program preview.",
     "heading": "Invitation guide",
-    "intro": "Referral tracking is available. Discounts and rewards are not active yet."
+    "intro": "Check first-purchase discount eligibility at checkout. Free VPS claims are not active yet."
   },
   {
     "path": "/docs/rewards-api",
     "title": "Rewards API Documentation | BabiesIQ Cloud",
     "description": "Read current account-session referral and growth endpoints, eligibility rules and integration limitations.",
     "heading": "Rewards API documentation",
-    "intro": "Referral tracking is available. Discounts and rewards are not active yet."
+    "intro": "Check first-purchase discount eligibility at checkout. Free VPS claims are not active yet."
   },
   {
     "path": "/cookie-policy",
