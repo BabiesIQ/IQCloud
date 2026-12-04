@@ -14,8 +14,7 @@ export default function GrowthPanel({initialTab='wallet'}){
  const [data,setData]=useState(null);
  const [wallet,setWallet]=useState(null);
  const [ranking,setRanking]=useState(null);
- const [tab,setTab]=useState(initialTab);
- useEffect(()=>{setTab(initialTab)},[initialTab]);
+ const tab=initialTab;
  const [kind,setKind]=useState('affiliate');
  const [channel,setChannel]=useState('');
  const [busy,setBusy]=useState(false);
@@ -61,7 +60,7 @@ export default function GrowthPanel({initialTab='wallet'}){
  return <section className="space-y-4" aria-label={t('Growth and loyalty')}>
   <div className="flex items-center gap-3"><img src="/assets/growth-wallet.svg" width="44" height="44" alt=""/><div><h2 className="text-xl font-semibold">{t('Growth and loyalty')}</h2><p className="text-sm text-muted-foreground">{t('Program preview')}</p></div></div>
   <div className="flex flex-wrap gap-2" aria-label={t('Growth sections')}>
-   {[[ 'wallet','Cloud wallet'],['leaderboard','Monthly leaderboard'],['partners','Partner programs']].map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>{setTab(id);setError('')}} className={'rounded-lg border px-3 py-2 text-sm '+(tab===id?'bg-primary/10 border-primary text-primary':'hover:bg-muted')}>{t(label)}</button>)}
+   {[[ 'wallet','Cloud wallet'],['leaderboard','Monthly leaderboard'],['partners','Partner programs']].map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>{navigate('/dashboard/rewards?tab='+id,{replace:true});setError('')}} className={'rounded-lg border px-3 py-2 text-sm '+(tab===id?'bg-primary/10 border-primary text-primary':'hover:bg-muted')}>{t(label)}</button>)}
   </div>
   {error&&<p role="alert" className="text-sm text-amber-600">{t(error)} <button type="button" className="underline" onClick={()=>{setError('');setLoadVersion(x=>x+1);setRankVersion(x=>x+1)}}>{t('Retry')}</button></p>}
   {tab==='wallet'&&<div className="grid gap-3 sm:grid-cols-2">

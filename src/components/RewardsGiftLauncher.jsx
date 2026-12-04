@@ -5,7 +5,7 @@ import './rewards-gift.css';
 
 // Homepage only; no request, timers, or external animation dependency.
 export default function RewardsGiftLauncher(){
- const {t}=useLocale();
+ const {t,language}=useLocale();
  const ref=useRef(null);
  const [side,setSide]=useState('end');
  const [hidden,setHidden]=useState(false);
@@ -34,7 +34,7 @@ export default function RewardsGiftLauncher(){
   update();
   window.addEventListener('resize',schedule);
   return()=>{observer.disconnect();rootObserver.disconnect();window.removeEventListener('resize',schedule);if(frame)cancelAnimationFrame(frame)};
- },[]);
+ },[language]);
  return <Link ref={ref} to="/rewards" hidden={hidden} className={'iq-rewards-gift iq-rewards-gift--'+side} aria-label={t('Explore free VPS rewards preview')}>
   <span className="iq-rewards-gift-icon"><img src="/assets/referral-gift.svg" width="44" height="44" alt=""/></span>
   <span className="iq-rewards-gift-label">{t('Free VPS rewards')}<small>{t('Coming soon')}</small></span>
