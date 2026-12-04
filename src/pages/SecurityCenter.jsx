@@ -1,3 +1,4 @@
+import {loginDestination} from '@/services/authNavigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiRequest } from '@/services/apiClient';
@@ -22,7 +23,7 @@ export default function SecurityCenter() {
    const result=await apiRequest('/api/v1/auth/sessions');
    setSessions(result.sessions || []);setError('');
   } catch(e) {
-   if(e.message==='unauthorized'){navigate('/login',{replace:true});return;}
+   if(e.message==='unauthorized'){navigate(loginDestination(),{replace:true});return;}
    setError(e.message||'Could not load sessions');
   } finally {setLoading(false);}
  },[navigate]);

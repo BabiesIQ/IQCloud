@@ -1,3 +1,4 @@
+import {loginDestination} from '@/services/authNavigation';
 import { useEffect, useState } from 'react';
 import {useLocale} from '@/i18n/LocaleProvider';
 import {computeInternationalPrice} from '@/config/plans';
@@ -40,7 +41,7 @@ export default function Dashboard() {
    const result=await apiRequest('/api/v1/notifications').catch(()=>null);
    setActivity(Array.isArray(result?.notifications)?result.notifications.slice(0,3):Array.isArray(result?.items)?result.items.slice(0,3):[]);
   }catch(e){
-   if(/unauthorized|session|401/i.test(e.message)){navigate('/login',{replace:true});return}
+   if(/unauthorized|session|401/i.test(e.message)){navigate(loginDestination(),{replace:true});return}
    setError(e.message||'Unable to load your account.');
   }finally{setLoading(false)}
  }

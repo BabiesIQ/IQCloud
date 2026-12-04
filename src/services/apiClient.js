@@ -14,6 +14,7 @@ function normalizeVisibleMessages(value, visible = false) {
   return value;
 }
 import { APP_RUNTIME_DEFAULTS, getPreferences } from '@/config/runtime.config';
+import {isProtectedPath} from '@/services/authNavigation';
 
 export async function apiRequest(path, { method = 'GET', body, headers = {}, signal } = {}) {
   if (!path.startsWith('/') || path.startsWith('//')) throw Error('API path must be relative');
@@ -24,6 +25,7 @@ export async function apiRequest(path, { method = 'GET', body, headers = {}, sig
   });
   const raw = await response.json().catch(() => null);
   const data = normalizeVisibleMessages(raw);
+  if (response.status===401&&!path.startsWith('/api/v1/admin/')&&isProtectedPath(window.location.pathname))window.dispatchEvent(new Event('iqcloud:session-expired'));
   if (!response.ok) { const error = new Error(data?.error || 'Request failed'); error.details = data || {}; error.status = response.status; throw error; }
   return data;
 }

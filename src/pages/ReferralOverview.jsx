@@ -1,3 +1,4 @@
+import {loginDestination} from '@/services/authNavigation';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {rewardLogin,rewardTab} from '@/services/rewardNavigation';
@@ -17,7 +18,7 @@ export default function ReferralOverview() {
   const ctrl=new AbortController();
   apiRequest('/api/v1/referrals',{signal:ctrl.signal}).then(setData).catch(e=>{
    if(ctrl.signal.aborted)return;
-   if(e.status===401){navigate(rewardLogin('/dashboard/rewards'+location.search),{replace:true});return;}
+   if(e.status===401){navigate(loginDestination(),{replace:true});return;}
    setError('Referral statistics unavailable');
   });
   return()=>ctrl.abort();

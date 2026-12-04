@@ -1,3 +1,4 @@
+import {loginDestination} from '@/services/authNavigation';
 import {useEffect,useState} from 'react';
 import {Link,useNavigate,useParams} from 'react-router-dom';
 import {ArrowLeft,ArrowUpRight,CheckCircle2,Check,ChevronRight,ClipboardCopy,Globe2,RefreshCw,ShieldCheck,TriangleAlert,Server,PlugZap,Clock3} from 'lucide-react';
@@ -40,7 +41,7 @@ export default function DomainManager(){
    const index=rows.findIndex(i=>i._id===instanceId);const found=rows[index];
    if(!found||found.status!=='running'){setError('This VPS must be running before custom domains can be managed.');setServer(null)}else{setServer(found);setNumber(index+1)}
    setList(record.items||[]);
-  }catch(e){if(/unauthorized|session|401/i.test(e.message)){navigate('/login',{replace:true});return}setError(e.message||'Could not load this VPS')}
+  }catch(e){if(/unauthorized|session|401/i.test(e.message)){navigate(loginDestination(),{replace:true});return}setError(e.message||'Could not load this VPS')}
   finally{setLoading(false)}
  }
  async function inspect(host=selection){

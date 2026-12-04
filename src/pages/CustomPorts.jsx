@@ -1,3 +1,4 @@
+import {loginDestination} from '@/services/authNavigation';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, Globe2, LockKeyhole, Network, RefreshCcw, ShieldCheck, TerminalSquare } from 'lucide-react';
@@ -30,7 +31,7 @@ export default function CustomPorts(){
    setServers(list);
    setSelected(prev=>list.some(s=>s._id===prev)?prev:list[0]?._id||'');
   }catch(e){
-   if(/unauthorized|401/i.test(e.message)){navigate('/login',{replace:true});return}
+   if(/unauthorized|401/i.test(e.message)){navigate(loginDestination(),{replace:true});return}
    setError(e.message||'Could not load your instances');
   }finally{setLoading(false)}
  }

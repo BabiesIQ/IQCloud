@@ -12,7 +12,10 @@ import LanguageSelector from '@/components/LanguageSelector';
 import { getPreferences, updatePreferences } from '@/config/runtime.config';
 import { apiRequest } from '@/services/apiClient';
 import { captureReferral, clearReferral } from '@/services/referralCapture';
-import {rewardDestination} from '@/services/rewardNavigation';
+import {isProtectedPath,safeAuthDestination,restoreAuthDestination,clearAuthDestination} from '@/services/authNavigation';
+import SessionGate from '@/components/SessionGate';
+import CookieConsent from '@/components/CookieConsent';
+import {openCookiePreferences} from '@/services/cookieConsent';
 import CloudPreferences from '@/components/CloudPreferences';
 import PasswordSettings from '@/components/PasswordSettings';
 import PasswordField from '@/components/PasswordField';
@@ -187,6 +190,8 @@ function Header() {
 const ReferralOverview=lazy(()=>import('@/pages/ReferralOverview'));
 const RewardsPublic=lazy(()=>import('@/pages/RewardsPublic'));
 const RewardsDocs=lazy(()=>import('@/pages/RewardsDocs'));
+const CookiePolicy=lazy(()=>import('@/pages/CookiePolicy'));
+function AuthComplete(){const navigate=useNavigate(),location=useLocation();useEffect(()=>{const target=restoreAuthDestination(new URLSearchParams(location.search).get('next'));clearReferral();clearAuthDestination();window.dispatchEvent(new Event('iqcloud:auth-changed'));navigate(target,{replace:true})},[location.search,navigate]);return <main className="p-6" role="status">Signing in…</main>}
 function RewardPage({children}){const {t}=useLocale();return <Suspense fallback={<main className="p-6" role="status">{t('Loading…')}</main>}>{children}</Suspense>}
 function Auth({ signup = false }) {
   const navigate = useNavigate();
@@ -197,10 +202,10 @@ function Auth({ signup = false }) {
   const [code, setCode] = useState('');
   const googleError = new URLSearchParams(window.location.search).get('google_error');
   const googleMessages = { unavailable: 'Google sign-in is not configured yet.', account_exists: 'This email already belongs to an account.', link_verification_required: 'For non-Gmail addresses, additional verification is required before linking an existing account.', account_conflict: 'This account is already connected to another Google identity. Contact support.', expired_state: 'Google sign-in expired. Please try again.', invalid_request: 'Google sign-in could not be verified. Please retry.', unverified_email: 'Google did not confirm a verified email.', authorization_failed: 'Google authorization failed.' };
-  const rewardsNext = rewardDestination(new URLSearchParams(window.location.search).get('next'));
-  const nextPath = rewardsNext||'/dashboard';
-  const nextQuery = rewardsNext?'?next='+encodeURIComponent(rewardsNext):'';
-  const startGoogle = () => { const ref=captureReferral(); if(rewardsNext){try{sessionStorage.setItem('iqcloud:rewards-return',rewardsNext)}catch{}} window.location.assign(getPreferences().apiBaseUrl + '/api/v1/auth/google/start'+(ref?'?ref='+encodeURIComponent(ref):'')); };
+  const requestedNext=safeAuthDestination(new URLSearchParams(window.location.search).get('next'));
+  const nextPath=restoreAuthDestination(requestedNext);
+  const nextQuery=requestedNext?'?next='+encodeURIComponent(requestedNext):'';
+  const startGoogle=()=>{const ref=captureReferral();const prefs=getPreferences();const query=new URLSearchParams({lang:prefs.language});if(ref)query.set('ref',ref);if(requestedNext)query.set('next',requestedNext);try{if(requestedNext)sessionStorage.setItem('iqcloud:rewards-return',requestedNext)}catch{}window.location.assign(prefs.apiBaseUrl+'/api/v1/auth/google/start?'+query)};
   async function submit(e) {
     e.preventDefault(); setBusy(true); setError('');
     try {
@@ -216,7 +221,7 @@ function Auth({ signup = false }) {
       }
       await apiRequest('/api/v1/auth/login', { method: 'POST', body: { email: form.email, password: form.password } });
       clearReferral();
-      try{sessionStorage.removeItem('iqcloud:rewards-return')}catch{}
+      clearAuthDestination();
       window.dispatchEvent(new Event('iqcloud:auth-changed'));
       navigate(nextPath);
     } catch (e) { setError(e.message || 'Request failed'); } finally { setBusy(false); }
@@ -241,7 +246,7 @@ function Auth({ signup = false }) {
       <button type="button" onClick={startGoogle} className="flex w-full items-center justify-center gap-3 rounded-xl border bg-background px-4 py-3 text-sm font-medium hover:bg-muted" aria-label="Continue with Google"><span className="font-bold text-lg text-blue-500">G</span> Continue with Google</button>
       {googleError && <p role="alert" className="mt-3 text-sm text-amber-600">{googleMessages[googleError] || 'Google sign-in failed. Please retry.'}</p>}
     </div>
-    <div className="mt-5 flex justify-between text-sm"><Link to={(signup?'/login':'/signup')+nextQuery}>{signup?'Sign in instead':'Create account'}</Link><Link to="/forgot-password">Forgot password?</Link></div>
+    <div className="mt-5 flex justify-between text-sm"><Link to={(signup?'/login':'/signup')+nextQuery}>{signup?'Sign in instead':'Create account'}</Link><Link to={"/forgot-password"+nextQuery}>Forgot password?</Link></div>
     <p className="mt-8 text-xs text-muted-foreground">Your account is protected by email verification and secure sessions.</p>
   </main>;
 }
@@ -253,7 +258,7 @@ function StatusPage({ title }) {
 function Shell() {
   const location=useLocation();
   const navigate=useNavigate();
-  useEffect(()=>{captureReferral(location.search);if(location.pathname==='/dashboard'){try{const saved=sessionStorage.getItem('iqcloud:rewards-return');sessionStorage.removeItem('iqcloud:rewards-return');const destination=rewardDestination(saved==='1'?'/dashboard/rewards':saved);if(destination){clearReferral();navigate(destination,{replace:true});}}catch{}}},[location.pathname,location.search,navigate]);
+  useEffect(()=>{captureReferral(location.search);if(location.pathname==='/dashboard'){try{const saved=sessionStorage.getItem('iqcloud:rewards-return');sessionStorage.removeItem('iqcloud:rewards-return');const destination=safeAuthDestination(saved==='1'?'/dashboard/rewards':saved);if(destination){const target=restoreAuthDestination(destination);clearReferral();clearAuthDestination();navigate(target,{replace:true});}}catch{}}},[location.pathname,location.search,navigate]);
   if(location.pathname==='/admin'||location.pathname.startsWith('/admin/')){
     return <div className="iq-admin-root min-h-screen"><Routes>
       <Route path="/admin/login" element={<AdminLogin/>}/>
@@ -261,9 +266,10 @@ function Shell() {
       <Route path="/admin/*" element={<Navigate to="/admin" replace/>}/>
     </Routes><Toaster position="top-right" richColors/></div>;
   }
-  return <div className="iq-shell min-h-screen bg-background text-foreground"><Header/><SiteMotion><Routes>
+  const content=<Routes>
     <Route path="/" element={<Home/>}/>
     <Route path="/login" element={<Auth key="login"/>}/>
+    <Route path="/auth/complete" element={<AuthComplete/>}/>
     <Route path="/signup" element={<Auth key="signup" signup/>}/>
     <Route path="/forgot-password" element={<PasswordRecovery/>}/>
     <Route path="/reset-password" element={<PasswordRecovery reset/>}/>
@@ -296,13 +302,15 @@ function Shell() {
     <Route path="/docs/developer-api" element={<Navigate to="/docs#developer-api" replace/>}/>
     <Route path="/terms" element={<Terms/>}/>
     <Route path="/privacy" element={<Privacy/>}/>
+    <Route path="/cookie-policy" element={<RewardPage><CookiePolicy/></RewardPage>}/>
     <Route path="/dashboard" element={<Dashboard/>}/>
     <Route path="/dashboard/rewards" element={<RewardPage><ReferralOverview/></RewardPage>}/>
     <Route path="/dashboard/wallet" element={<Navigate to="/dashboard/rewards?tab=wallet" replace/>}/>
     <Route path="/instances" element={<Navigate to="/dashboard" replace/>}/>
     <Route path="*" element={<StatusPage title="Page not found"/>}/>
-  </Routes></SiteMotion><LanguageSelector/><footer className="flex items-center justify-center gap-2 border-t px-5 py-8 pb-20 text-center text-xs text-muted-foreground"><BrandLogo size={26} className="h-7 w-7" />© {new Date().getFullYear()} BabiesIQ Cloud</footer><Toaster position="top-right" richColors/></div>;
+  </Routes>;
+  return <div className="iq-shell min-h-screen bg-background text-foreground"><Header/><SiteMotion>{isProtectedPath(location.pathname)?<SessionGate>{content}</SessionGate>:content}</SiteMotion><LanguageSelector/><footer className="flex items-center justify-center gap-2 border-t px-5 py-8 pb-20 text-center text-xs text-muted-foreground"><BrandLogo size={26} className="h-7 w-7" />© {new Date().getFullYear()} BabiesIQ Cloud <button type="button" className="underline underline-offset-2" onClick={openCookiePreferences}>Cookie preferences</button></footer><Toaster position="top-right" richColors/></div>;
 }
 export default function App() {
-  return <ThemeProvider><LocaleProvider><BrowserRouter><Shell/><SupportLauncher/></BrowserRouter></LocaleProvider></ThemeProvider>;
+  return <ThemeProvider><LocaleProvider><BrowserRouter><Shell/><SupportLauncher/><CookieConsent/></BrowserRouter></LocaleProvider></ThemeProvider>;
 }

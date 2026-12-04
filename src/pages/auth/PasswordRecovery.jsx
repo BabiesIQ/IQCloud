@@ -1,3 +1,4 @@
+import {safeAuthDestination} from '@/services/authNavigation';
 import { useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { apiRequest } from '@/services/apiClient';
@@ -13,7 +14,9 @@ function strength(password) {
 export default function PasswordRecovery({ reset = false }) {
   const [params] = useSearchParams();
   const location = useLocation();
-  const backTo = !reset && location.state?.returnTo === '/settings' ? '/settings' : '/login';
+  const next=safeAuthDestination(params.get('next'));
+  const login='/login'+(next?'?next='+encodeURIComponent(next):'');
+  const backTo = !reset && location.state?.returnTo === '/settings' ? '/settings' : login;
   const backLabel = backTo === '/settings' ? 'Back to Preferences' : 'Back to sign in';
   const token = params.get('token') || '';
   const validFormat = /^[a-f0-9]{64}$/.test(token);
@@ -45,7 +48,7 @@ export default function PasswordRecovery({ reset = false }) {
       <div className="mb-5 inline-flex rounded-xl bg-emerald-500/10 p-3 text-emerald-500" aria-hidden="true">✦</div>
       <h1 className="text-3xl font-semibold tracking-tight">{reset ? 'Set a new password' : 'Forgot your password?'}</h1>
       <p className="mt-3 text-sm leading-6 text-muted-foreground">{reset ? 'Choose a strong password to secure your account.' : 'Enter your account email. We’ll send a secure link that expires in 10 minutes.'}</p>
-      {success ? <div role="status" className="mt-7 space-y-4"><p className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm">{reset ? 'Password updated. All previous sessions have been signed out.' : 'If your account exists, a reset link has been sent. Check your inbox and spam folder.'}</p><Link className="inline-block rounded-xl bg-primary px-5 py-3 text-primary-foreground" to="/login">Back to sign in</Link></div> :
+      {success ? <div role="status" className="mt-7 space-y-4"><p className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm">{reset ? 'Password updated. All previous sessions have been signed out.' : 'If your account exists, a reset link has been sent. Check your inbox and spam folder.'}</p><Link className="inline-block rounded-xl bg-primary px-5 py-3 text-primary-foreground" to={login}>Back to sign in</Link></div> :
       <form onSubmit={submit} className="mt-7 space-y-5">
         {!reset ? <label className="block text-sm font-medium">Email address<input type="email" required autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full rounded-xl border bg-background px-4 py-3 outline-offset-2" placeholder="you@example.com"/></label> :
         <>

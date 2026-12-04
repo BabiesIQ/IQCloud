@@ -1,3 +1,4 @@
+import {loginDestination} from '@/services/authNavigation';
 import {useEffect,useState} from 'react';
 import {Link,useNavigate} from 'react-router-dom';
 import {ArrowRight,Globe2,RefreshCw,Server,ArrowLeft} from 'lucide-react';
@@ -14,7 +15,7 @@ export default function Domains(){
    const response=await apiRequest('/api/v1/instances');
    const list=(response.items||[]).filter(i=>i.status!=='draft'&&i.status!=='deleted').slice().sort((a,b)=>new Date(a.createdAt||0)-new Date(b.createdAt||0));
    setItems(list.map((server,index)=>({server,number:index+1})).filter(x=>x.server.status==='running'));
-  }catch(e){if(/session|unauthorized|401/i.test(e.message)){navigate('/login',{replace:true});return}setError(e.message||'Unable to load your VPS')}
+  }catch(e){if(/session|unauthorized|401/i.test(e.message)){navigate(loginDestination(),{replace:true});return}setError(e.message||'Unable to load your VPS')}
   finally{setWorking(false)}
  }
  useEffect(()=>{refresh()},[]);

@@ -1,3 +1,4 @@
+import {loginDestination} from '@/services/authNavigation';
 import {useEffect,useState} from 'react';
 import {useNavigate,useLocation} from 'react-router-dom';
 import {rewardLogin} from '@/services/rewardNavigation';
@@ -25,7 +26,7 @@ export default function GrowthPanel({initialTab='wallet'}){
   const ctrl=new AbortController();
   apiRequest('/api/v1/growth',{signal:ctrl.signal}).then(setData).catch(e=>{
    if(ctrl.signal.aborted)return;
-   if(e.status===401){navigate(rewardLogin(currentTarget),{replace:true});return}
+   if(e.status===401){navigate(loginDestination(),{replace:true});return}
    setError(e.message||'Growth account unavailable');
   });
   return()=>ctrl.abort();
@@ -36,7 +37,7 @@ export default function GrowthPanel({initialTab='wallet'}){
   const path=tab==='wallet'?'/api/v1/growth/wallet':'/api/v1/growth/leaderboard';
   apiRequest(path,{signal:ctrl.signal}).then(value=>{if(!ctrl.signal.aborted){if(tab==='wallet')setWallet(value);else setRanking(value)}}).catch(e=>{
    if(ctrl.signal.aborted)return;
-   if(e.status===401){navigate(rewardLogin(currentTarget),{replace:true});return}
+   if(e.status===401){navigate(loginDestination(),{replace:true});return}
    setError(e.message||'Growth data unavailable');
   });
   return()=>ctrl.abort();

@@ -1,3 +1,4 @@
+import {loginDestination} from '@/services/authNavigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiRequest } from '@/services/apiClient';
@@ -21,7 +22,7 @@ export default function Notifications() {
    setError('');
    window.dispatchEvent(new Event('iqcloud:notifications-changed'));
   }catch(e){
-   if(e.message==='unauthorized'){navigate('/login',{replace:true});return;}
+   if(e.message==='unauthorized'){navigate(loginDestination(),{replace:true});return;}
    setError(e.message||'Could not load notifications');
   }finally{setLoading(false);}
  },[navigate]);
