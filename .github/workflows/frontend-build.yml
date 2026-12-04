@@ -22,3 +22,9 @@ jobs:
         run: node --test tests/reward-navigation.test.mjs tests/auth-navigation.test.mjs tests/locale-coverage.test.mjs
       - name: Build
         run: npm run build
+
+      - name: Verify production static routing
+        run: |
+          docker run --rm -d --name iqcloud-seo-test -e PORT=8080 -p 127.0.0.1:18080:8080 -v "$PWD/dist:/app/dist:ro" -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2
+          trap 'docker rm -f iqcloud-seo-test >/dev/null 2>&1 || true' EXIT
+          node scripts/smoke-seo-host.mjs
