@@ -1,3 +1,4 @@
+import {privacyLocales} from './locales/privacy.js';
 import {additionalLocales} from './locales/essentials.js';
 import {WELCOME_BACK_TRANSLATIONS} from './locales/welcome.js';
 import traditionalChinese from './locales/zh-TW.js';
@@ -878,6 +879,7 @@ Object.assign(dictionaries.hi,{
   "Referral statistics unavailable": "रेफ़रल की जानकारी अभी उपलब्ध नहीं है",
   "Loading…": "लोड हो रहा है…"
 });
+for(const [locale,copy] of Object.entries(privacyLocales)){dictionaries[locale]??={};Object.assign(dictionaries[locale],copy)}
 export const UI_DICTIONARIES=dictionaries;
 export const PROTECTED_BRANDS=Object.freeze(["BabiesIQ Cloud","BabiesIQ","Razorpay","PayPal","Cloudflare","Ubuntu","Debian"]);
 export function keepBrandTerms(source,translated){
