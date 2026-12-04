@@ -21,6 +21,7 @@ export default function Home() {
  const {isInternational,currency,t}=useLocale();
   return (
     <main>
+      <RewardsGiftLauncher/>
       <section className="mx-auto max-w-5xl px-5 pb-20 pt-24 text-center sm:pt-32">
         <div className="mx-auto mb-7 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs text-muted-foreground">
           <BrandLogo size={24} className="h-6 w-6" />
@@ -103,7 +104,7 @@ export default function Home() {
       </section>
 
       <MusicEcosystem/>
-      <RewardsGiftLauncher/>
+
     </main>
   );
 }
