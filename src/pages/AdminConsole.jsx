@@ -1,9 +1,14 @@
-import {useEffect,useState,useCallback} from 'react';
+import {useEffect,useState,useCallback,lazy,Suspense,useRef} from 'react';
 import {Link,useNavigate} from 'react-router-dom';
 import {apiRequest} from '@/services/apiClient';
 import BrandLogo from '@/components/BrandLogo';
 import AdminVPSManager from '@/components/AdminVPSManager';
 import AdminGrowthManager from '@/components/AdminGrowthManager';
+const AdminCustomerWorkspace=lazy(()=>import('@/components/AdminWorkspace').then(m=>({default:m.AdminCustomerWorkspace})));
+const AdminRecords=lazy(()=>import('@/components/AdminWorkspace').then(m=>({default:m.AdminRecords})));
+const AdminCases=lazy(()=>import('@/components/AdminWorkspace').then(m=>({default:m.AdminCases})));
+const AdminCampaignEditor=lazy(()=>import('@/components/AdminWorkspace').then(m=>({default:m.AdminCampaignEditor})));
+const AdminPricingWorkspace=lazy(()=>import('@/components/AdminWorkspace').then(m=>({default:m.AdminPricingWorkspace})));
 import {Activity,AlertTriangle,ArrowLeft,ArrowRight,BarChart3,CalendarDays,CheckCircle2,ChevronLeft,ChevronRight,Clock3,CreditCard,Eye,EyeOff,FileClock,KeyRound,LoaderCircle,LockKeyhole,LogOut,RefreshCw,Search,Server,ShieldCheck,Trash2,Users,Wallet} from 'lucide-react';
 
 const ADMIN_EMAIL='uk77061@gmail.com';
@@ -15,6 +20,9 @@ const SECTIONS=[
  {id:'logins',label:'Login activity',icon:Activity},
  {id:'audit',label:'Audit log',icon:FileClock},
  {id:'growth',label:'Growth',icon:Wallet},
+ {id:'network',label:'Domains & ports',icon:Server},
+ {id:'pricing',label:'Pricing & coupons',icon:CreditCard},
+ {id:'cases',label:'Support & refund review',icon:FileClock},
 ];
 const money=value=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format((Number(value)||0)/100);
 const orderMoney=(value,currency)=>{
@@ -87,6 +95,7 @@ export default function AdminDashboard(){
  const [rows,setRows]=useState([]),[total,setTotal]=useState(0),[page,setPage]=useState(0),[busy,setBusy]=useState(false);
  const [search,setSearch]=useState(''),[query,setQuery]=useState('');
  const [selected,setSelected]=useState(null),[detail,setDetail]=useState(null),[detailBusy,setDetailBusy]=useState(false);
+ const inspectVersion=useRef(0);
  const [confirm,setConfirm]=useState(false),[phrase,setPhrase]=useState(''),[adminPassword,setAdminPassword]=useState(''),[acting,setActing]=useState(false);
  const [error,setError]=useState(''),[message,setMessage]=useState('');
  const onError=useCallback(e=>{if(e?.status===401){navigate('/admin/login',{replace:true})}else{setError(e?.message||'Request failed')}},[navigate]);
@@ -94,10 +103,10 @@ export default function AdminDashboard(){
   setBusy(true);setError('');
   try{
    if(activeTab==='overview'){const r=await apiRequest('/api/v1/admin/overview');setOverview(r.stats||{})}
-   else if(activeTab==='growth'){setRows([]);setTotal(0)}
+   else if(['growth','network','pricing','cases'].includes(activeTab)){setRows([]);setTotal(0)}
    else{
     const params=new URLSearchParams({page:String(activePage)});
-    if((activeTab==='users'||activeTab==='servers')&&activeQuery)params.set('search',activeQuery);
+    if((['users','servers','orders'].includes(activeTab))&&activeQuery)params.set('search',activeQuery);
     const r=await apiRequest('/api/v1/admin/'+activeTab+'?'+params);
     setRows(Array.isArray(r.items)?r.items:[]);setTotal(r.total||0);
    }
@@ -105,11 +114,11 @@ export default function AdminDashboard(){
  },[onError]);
  useEffect(()=>{let active=true;apiRequest('/api/v1/admin/me').then(r=>{if(active){setAdmin(r);setLoading(false)}}).catch(e=>{if(active){setLoading(false);onError(e)}});return()=>{active=false}},[onError]);
  useEffect(()=>{if(admin)load(tab,page,query)},[admin,tab,page,query,load]);
- function changeTab(id){setTab(id);setPage(0);setQuery('');setSearch('');setSelected(null);setDetail(null);setConfirm(false);setMessage('');setError('')}
+ function changeTab(id){inspectVersion.current++;setTab(id);setPage(0);setQuery('');setSearch('');setSelected(null);setDetail(null);setConfirm(false);setMessage('');setError('')}
  async function inspectUser(id){
-  setSelected(id);setDetail(null);setDetailBusy(true);setConfirm(false);
-  try{setDetail(await apiRequest('/api/v1/admin/users/'+encodeURIComponent(id)))}catch(e){onError(e)}
-  finally{setDetailBusy(false)}
+  const version=++inspectVersion.current;setSelected(id);setDetail(null);setDetailBusy(true);setConfirm(false);
+  try{const result=await apiRequest('/api/v1/admin/users/'+encodeURIComponent(id));if(version===inspectVersion.current)setDetail(result)}catch(e){if(version===inspectVersion.current)onError(e)}
+  finally{if(version===inspectVersion.current)setDetailBusy(false)}
  }
  async function action(name){
   if(!selected)return;
@@ -128,7 +137,7 @@ export default function AdminDashboard(){
  const stats=overview||{};
  return <div className="min-h-screen bg-background text-foreground">
   <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur-xl"><div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-   <div className="flex min-w-0 items-center gap-2.5"><BrandLogo size={43}/><div className="min-w-0"><p className="truncate text-sm font-bold sm:text-lg">BabiesIQ Cloud <span className="text-emerald-500">/ Admin</span></p><p className="text-xs text-muted-foreground">Owner dashboard</p></div></div>
+   <div className="flex min-w-0 items-center gap-2.5"><img src="/assets/admin-workspace.svg" alt="" width="43" height="43"/><div className="min-w-0"><p className="truncate text-sm font-bold sm:text-lg">BabiesIQ Cloud <span className="text-emerald-500">/ Admin</span></p><p className="text-xs text-muted-foreground">Owner dashboard</p></div></div>
    <div className="flex items-center gap-2"><p className="hidden text-right text-[11px] text-muted-foreground sm:block">{admin.email}<span className="block">Expires {when(admin.expiresAt)}</span></p><Button kind="ghost" onClick={()=>load(tab,page,query)}><RefreshCw size={17}/></Button><Button kind="ghost" onClick={logout}><LogOut size={17}/><span className="hidden sm:inline">Log out</span></Button></div>
   </div></header>
   <div className="mx-auto grid max-w-7xl gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:py-7">
@@ -142,7 +151,10 @@ export default function AdminDashboard(){
      <p className="mt-2 text-sm text-muted-foreground">{tab==='overview'?'Live database metrics for your Cloud platform.':tab==='users'?'Search accounts and manage security without seeing customer passwords.':tab==='servers'?'Create complimentary VPS, inspect customer IDs, and manage validity or deletion.':tab==='orders'?'Review gateway payment records and purchase history.':tab==='logins'?'Successful login history recorded since deployment.':'Operator action history.'}</p>
     </div>
     <Notice error={error} message={message}/>
-    {tab==='growth'&&<AdminGrowthManager/>}
+    {tab==='growth'&&<><AdminGrowthManager/><Suspense fallback={<Spinner/>}><AdminCampaignEditor/></Suspense></>}
+    {tab==='network'&&<Suspense fallback={<Spinner/>}><AdminRecords network/></Suspense>}
+    {tab==='pricing'&&<Suspense fallback={<Spinner/>}><AdminPricingWorkspace/></Suspense>}
+    {tab==='cases'&&<Suspense fallback={<Spinner/>}><AdminCases/></Suspense>}
     {tab==='overview'&&<>
      {busy&&!overview?<Spinner/>:<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       <Stat title="All users" value={stats.users} icon={Users}/>
@@ -158,10 +170,10 @@ export default function AdminDashboard(){
      <Card title="Infrastructure attention" info="Orders and deployments need careful reconciliation."><div className="flex flex-wrap items-center gap-3"><AlertTriangle size={23} className="text-amber-500"/><div><p className="text-2xl font-bold">{stats.failedProvisioning??'—'}</p><p className="text-xs text-muted-foreground">Failed / needs-review server records</p></div><Button kind="ghost" className="ml-auto" onClick={()=>changeTab('servers')}>View servers <ArrowRight size={16}/></Button></div></Card>
      <Card title="Security guardrails"><div className="space-y-2 text-sm leading-6 text-muted-foreground"><p>Customer passwords, OTPs, root credentials and API keys are never displayed.</p><p>Admin sessions expire after 24 hours. Account changes require server authorization and are written to the audit trail.</p></div></Card>
     </>}
-    {tab==='users'&&<Card title="Customer accounts" info="25 accounts per page; search using the start of an email address." toolbar={<form onSubmit={e=>{e.preventDefault();setPage(0);setQuery(search.toLowerCase().trim())}} className="flex gap-2"><label className="relative flex items-center"><Search className="absolute left-2 text-muted-foreground" size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Email" className="h-10 w-32 rounded-xl border border-border bg-background pl-8 pr-2 text-xs sm:w-48"/></label><Button kind="ghost" type="submit">Search</Button></form>}>
+    {tab==='users'&&<Card title="Customer accounts" info="25 accounts per page; search by email prefix or full account ID." toolbar={<form onSubmit={e=>{e.preventDefault();setPage(0);setQuery(search.toLowerCase().trim())}} className="flex gap-2"><label className="relative flex items-center"><Search className="absolute left-2 text-muted-foreground" size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Email or account ID" className="h-10 w-32 rounded-xl border border-border bg-background pl-8 pr-2 text-xs sm:w-48"/></label><Button kind="ghost" type="submit">Search</Button></form>}>
       {busy?<Spinner/>:<div className="space-y-2">{rows.map(u=><button type="button" onClick={()=>inspectUser(u.id)} key={u.id} className="flex w-full items-center justify-between gap-2 rounded-xl border border-border p-3 text-left hover:border-emerald-500/50 hover:bg-muted/30"><span className="min-w-0"><span className="block truncate text-sm font-semibold">{[u.firstName,u.lastName].filter(Boolean).join(' ')||u.email}</span><span className="block truncate text-xs text-muted-foreground">{u.email}</span><span className="mt-1 block text-[11px] text-muted-foreground">{when(u.createdAt)}</span></span>{u.accountDisabledAt?<Status value="deactivated"/>:u.emailVerified?<Status value="verified"/>:<Status value="pending"/>}</button>)}{rows.length===0&&<p className="p-4 text-sm text-muted-foreground">No matching users.</p>}</div>}<Pagination page={page} total={total} onChange={setPage}/>
     </Card>}
-    {tab==='users'&&selected&&<Card title="Selected customer" toolbar={<Button kind="ghost" onClick={()=>{setSelected(null);setDetail(null)}}>Close</Button>}>
+    {tab==='users'&&selected&&<Card title="Selected customer" toolbar={<Button kind="ghost" onClick={()=>{inspectVersion.current++;setSelected(null);setDetail(null)}}>Close</Button>}>
       {detailBusy?<Spinner text="Loading account…"/>:detail&&<>
        <div className="grid gap-3 text-sm sm:grid-cols-2">
         <div><span className="text-muted-foreground">Email</span><p className="break-all font-semibold">{detail.user?.email}</p></div>
@@ -181,11 +193,12 @@ export default function AdminDashboard(){
         <input value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} type="password" autoComplete="off" placeholder="Confirm with admin password" className="w-full rounded-lg border border-border bg-background p-3 text-sm"/>
         <div className="flex flex-wrap gap-2"><Button kind="danger" disabled={acting||phrase!==(confirm==='delete'?'DELETE '+detail.user?.email+' PERMANENTLY':'DEACTIVATE '+detail.user?.email)||!adminPassword} onClick={()=>action(confirm)}><Trash2 size={16}/>{confirm==='delete'?'Permanently delete':'Confirm deactivation'}</Button><Button kind="ghost" onClick={()=>{setConfirm(false);setPhrase('');setAdminPassword('')}}>Cancel</Button></div>
        </div>}
+       <div className="mt-5"><Suspense fallback={<Spinner/>}><AdminCustomerWorkspace key={detail.user.id} user={detail.user} onRefresh={()=>inspectUser(selected)}/></Suspense></div>
        <p className="mt-4 text-xs text-muted-foreground">Passwords and root credentials cannot be viewed. Reset links go only to verified customer email addresses; financial records are retained.</p>
       </>}
     </Card>}
     {tab==='servers'&&<Card title="VPS management" info="Create a free VPS for an active customer, or search by VPS ID, record ID, user ID or provider service ID." toolbar={<form onSubmit={e=>{e.preventDefault();setPage(0);setQuery(search.trim())}} className="flex gap-2"><input aria-label="Search VPS" value={search} onChange={e=>setSearch(e.target.value)} placeholder="VPS or user ID" className="min-w-0 w-40 rounded-xl border border-border bg-background px-3 text-xs"/><Button kind="ghost" type="submit">Search</Button></form>}><AdminVPSManager instances={rows} onRefresh={()=>load(tab,page,query)}/><Pagination page={page} total={total} onChange={setPage}/></Card>}
-    {['orders','logins','audit'].includes(tab)&&<Card title={tab==='servers'?'All customer VPS records':tab==='orders'?'Gateway payment orders':tab==='logins'?'Successful logins':'Admin audit events'} info={tab==='logins'?'Older logins cannot be reconstructed; only sign-ins since tracking was enabled are shown.':undefined}>
+    {['orders','logins','audit'].includes(tab)&&<Card title={tab==='servers'?'All customer VPS records':tab==='orders'?'Gateway payment orders':tab==='logins'?'Successful logins':'Admin audit events'} info={tab==='logins'?'Older logins cannot be reconstructed; only sign-ins since tracking was enabled are shown.':undefined} toolbar={tab==='orders'?<form className="flex gap-2" onSubmit={e=>{e.preventDefault();setPage(0);setQuery(search.trim())}}><input value={search} onChange={e=>setSearch(e.target.value)} className="min-w-0 w-40 rounded-xl border bg-background px-3 text-xs" placeholder="Order / payment / account ID"/><Button kind="ghost" type="submit">Search</Button></form>:undefined}>
       {busy?<Spinner/>:<div className="space-y-2">{rows.map(x=><div key={x.id} className="rounded-xl border border-border p-3 text-sm sm:p-4">
        <div className="flex flex-wrap justify-between gap-2"><div className="min-w-0"><p className="break-all font-semibold">{tab==='servers'?String(x.ram||'—')+' GB / '+String(x.cpu||'—')+' vCPU · '+(x.region||'—'):tab==='orders'?shortID(x.id):tab==='logins'?x.email:x.action}</p><p className="mt-1 break-all text-xs text-muted-foreground">{tab==='orders'?orderMoney(x.amount,x.currency):tab==='logins'?x.method+' · '+x.device:tab==='audit'?shortID(x.targetId):shortID(x.id)}</p></div>{tab==='servers'?<Status value={x.status}/>:tab==='orders'?<Status value={x.status}/>:tab==='audit'?<Status value={x.result}/>:<span className="text-xs text-muted-foreground">{x.method}</span>}</div>
        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"><span>{when(x.createdAt)}</span>{x.userId&&<button className="break-all font-semibold text-emerald-600 dark:text-emerald-400" onClick={()=>{changeTab('users');inspectUser(x.userId)}}>View customer {shortID(x.userId)} →</button>}</div>
