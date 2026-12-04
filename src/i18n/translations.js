@@ -917,6 +917,7 @@ Object.assign(dictionaries.hi,{
   "Claim reserved — view VPS dashboard": "पुरस्कार आरक्षित है — VPS डैशबोर्ड देखें",
   "Yes. Claim an available milestone after your paid referrals pass verification.": "हाँ। भुगतान वाले रेफ़रल की जाँच पूरी होने पर उपलब्ध पुरस्कार लें।"
 });
+Object.assign(dictionaries.hi,{'Explore rewards':'पुरस्कार देखें'});
 export const UI_DICTIONARIES=dictionaries;
 export const PROTECTED_BRANDS=Object.freeze(["BabiesIQ Cloud","BabiesIQ","Razorpay","PayPal","Cloudflare","Ubuntu","Debian"]);
 export function keepBrandTerms(source,translated){

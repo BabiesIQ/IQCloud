@@ -20,6 +20,7 @@ import CloudPreferences from '@/components/CloudPreferences';
 import PasswordSettings from '@/components/PasswordSettings';
 import PasswordField from '@/components/PasswordField';
 import Home from '@/pages/Home';
+import RewardsGiftLauncher from '@/components/RewardsGiftLauncher';
 import PageSEO from '@/components/PageSEO';
 const Dashboard=lazy(()=>import('@/pages/Dashboard'));
 const CreateInstance=lazy(()=>import('@/pages/CreateInstance'));
@@ -154,6 +155,7 @@ function Header() {
           {!account && <Link to="/login" className="rounded-xl border px-3 py-2">Log in</Link>}
         </div>
       </nav>
+      <RewardsGiftLauncher/>
     </header>
     <div aria-hidden={!menuOpen} inert={!menuOpen} className={'iq-nav-layer fixed inset-0 z-50' + (menuOpen ? ' is-open' : '')}>
       <button type="button" className="iq-nav-backdrop absolute inset-0 h-full w-full bg-black/60" aria-label="Close navigation menu" onClick={() => setMenuOpen(false)} />

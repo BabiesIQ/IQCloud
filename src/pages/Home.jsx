@@ -3,7 +3,6 @@ import {useLocale} from '@/i18n/LocaleProvider';
 import BrandLogo from '@/components/BrandLogo';
 import NavIcon from '@/components/NavIcon';
 import MusicEcosystem from '@/components/MusicEcosystem';
-import RewardsGiftLauncher from '@/components/RewardsGiftLauncher';
 import '@/cloud-motion.css';
 import ApperIcon from '@/components/ApperIcon';
 import SharedInfrastructure from '@/components/cloud/SharedInfrastructure';
@@ -21,7 +20,6 @@ export default function Home() {
  const {isInternational,currency,t}=useLocale();
   return (
     <main>
-      <RewardsGiftLauncher/>
       <section className="mx-auto max-w-5xl px-5 pb-20 pt-24 text-center sm:pt-32">
         <div className="mx-auto mb-7 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs text-muted-foreground">
           <BrandLogo size={24} className="h-6 w-6" />
