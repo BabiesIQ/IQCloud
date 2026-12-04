@@ -158,6 +158,7 @@ export default function Docs(){
       <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">Developer API documentation</h1>
       <p className="max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">Complete integration guide for Telegram bots, Discord bots and websites. Get Linux VPS prices, create a Razorpay or PayPal hosted payment link, and securely confirm payment before delivering VPS login details.</p>
       <div className="flex flex-wrap items-center gap-2"><code className="rounded-lg border border-border px-3 py-2 text-xs">{BASE}</code><Copy value={BASE} title="Copy base URL"/></div>
+      <div className="flex flex-wrap gap-2"><Link to="/docs/invite-user" className="rounded-lg border px-3 py-2 text-sm text-primary">Invitation guide</Link><Link to="/docs/rewards-api" className="rounded-lg border px-3 py-2 text-sm text-primary">Rewards API documentation</Link></div>
       <nav aria-label="API documentation sections" className="flex flex-wrap gap-2">{nav.map(([url,text])=><a key={url} href={url} className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">{text}</a>)}</nav>
     </header>
     <div className="grid gap-3 sm:grid-cols-3">

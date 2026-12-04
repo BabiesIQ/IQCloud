@@ -12,6 +12,7 @@ import LanguageSelector from '@/components/LanguageSelector';
 import { getPreferences, updatePreferences } from '@/config/runtime.config';
 import { apiRequest } from '@/services/apiClient';
 import { captureReferral, clearReferral } from '@/services/referralCapture';
+import {rewardDestination} from '@/services/rewardNavigation';
 import CloudPreferences from '@/components/CloudPreferences';
 import PasswordSettings from '@/components/PasswordSettings';
 import PasswordField from '@/components/PasswordField';
@@ -184,6 +185,9 @@ function Header() {
   </>;
 }
 const ReferralOverview=lazy(()=>import('@/pages/ReferralOverview'));
+const RewardsPublic=lazy(()=>import('@/pages/RewardsPublic'));
+const RewardsDocs=lazy(()=>import('@/pages/RewardsDocs'));
+function RewardPage({children}){const {t}=useLocale();return <Suspense fallback={<main className="p-6" role="status">{t('Loading…')}</main>}>{children}</Suspense>}
 function Auth({ signup = false }) {
   const navigate = useNavigate();
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', password: '' });
@@ -193,10 +197,10 @@ function Auth({ signup = false }) {
   const [code, setCode] = useState('');
   const googleError = new URLSearchParams(window.location.search).get('google_error');
   const googleMessages = { unavailable: 'Google sign-in is not configured yet.', account_exists: 'This email already belongs to an account.', link_verification_required: 'For non-Gmail addresses, additional verification is required before linking an existing account.', account_conflict: 'This account is already connected to another Google identity. Contact support.', expired_state: 'Google sign-in expired. Please try again.', invalid_request: 'Google sign-in could not be verified. Please retry.', unverified_email: 'Google did not confirm a verified email.', authorization_failed: 'Google authorization failed.' };
-  const rewardsNext = new URLSearchParams(window.location.search).get('next')==='/dashboard/rewards';
-  const nextPath = rewardsNext?'/dashboard/rewards':'/dashboard';
-  const nextQuery = rewardsNext?'?next=%2Fdashboard%2Frewards':'';
-  const startGoogle = () => { const ref=captureReferral(); if(rewardsNext){try{sessionStorage.setItem('iqcloud:rewards-return','1')}catch{}} window.location.assign(getPreferences().apiBaseUrl + '/api/v1/auth/google/start'+(ref?'?ref='+encodeURIComponent(ref):'')); };
+  const rewardsNext = rewardDestination(new URLSearchParams(window.location.search).get('next'));
+  const nextPath = rewardsNext||'/dashboard';
+  const nextQuery = rewardsNext?'?next='+encodeURIComponent(rewardsNext):'';
+  const startGoogle = () => { const ref=captureReferral(); if(rewardsNext){try{sessionStorage.setItem('iqcloud:rewards-return',rewardsNext)}catch{}} window.location.assign(getPreferences().apiBaseUrl + '/api/v1/auth/google/start'+(ref?'?ref='+encodeURIComponent(ref):'')); };
   async function submit(e) {
     e.preventDefault(); setBusy(true); setError('');
     try {
@@ -249,7 +253,7 @@ function StatusPage({ title }) {
 function Shell() {
   const location=useLocation();
   const navigate=useNavigate();
-  useEffect(()=>{captureReferral(location.search);if(location.pathname==='/dashboard'){try{if(sessionStorage.getItem('iqcloud:rewards-return')==='1'){sessionStorage.removeItem('iqcloud:rewards-return');clearReferral();navigate('/dashboard/rewards',{replace:true});}}catch{}}},[location.pathname,location.search,navigate]);
+  useEffect(()=>{captureReferral(location.search);if(location.pathname==='/dashboard'){try{const saved=sessionStorage.getItem('iqcloud:rewards-return');sessionStorage.removeItem('iqcloud:rewards-return');const destination=rewardDestination(saved==='1'?'/dashboard/rewards':saved);if(destination){clearReferral();navigate(destination,{replace:true});}}catch{}}},[location.pathname,location.search,navigate]);
   if(location.pathname==='/admin'||location.pathname.startsWith('/admin/')){
     return <div className="iq-admin-root min-h-screen"><Routes>
       <Route path="/admin/login" element={<AdminLogin/>}/>
@@ -283,10 +287,18 @@ function Shell() {
     <Route path="/dashboard/create-server" element={<Navigate to="/dashboard/instances/new" replace/>}/>
     <Route path="/dashboard/new" element={<Navigate to="/dashboard/instances/new" replace/>}/>
     <Route path="/docs" element={<Docs/>}/>
+    <Route path="/rewards" element={<RewardPage><RewardsPublic/></RewardPage>}/>
+    <Route path="/affiliate" element={<RewardPage><RewardsPublic mode="affiliate"/></RewardPage>}/>
+    <Route path="/leaderboard" element={<RewardPage><RewardsPublic mode="leaderboard"/></RewardPage>}/>
+    <Route path="/docs/invite-user" element={<RewardPage><RewardsDocs/></RewardPage>}/>
+    <Route path="/docs/-invite-user" element={<Navigate to="/docs/invite-user" replace/>}/>
+    <Route path="/docs/rewards-api" element={<RewardPage><RewardsDocs developer/></RewardPage>}/>
+    <Route path="/docs/developer-api" element={<Navigate to="/docs#developer-api" replace/>}/>
     <Route path="/terms" element={<Terms/>}/>
     <Route path="/privacy" element={<Privacy/>}/>
     <Route path="/dashboard" element={<Dashboard/>}/>
-    <Route path="/dashboard/rewards" element={<Suspense fallback={<main className="p-6" role="status">Loading…</main>}><ReferralOverview/></Suspense>}/>
+    <Route path="/dashboard/rewards" element={<RewardPage><ReferralOverview/></RewardPage>}/>
+    <Route path="/dashboard/wallet" element={<Navigate to="/dashboard/rewards?tab=wallet" replace/>}/>
     <Route path="/instances" element={<Navigate to="/dashboard" replace/>}/>
     <Route path="*" element={<StatusPage title="Page not found"/>}/>
   </Routes></SiteMotion><LanguageSelector/><footer className="flex items-center justify-center gap-2 border-t px-5 py-8 pb-20 text-center text-xs text-muted-foreground"><BrandLogo size={26} className="h-7 w-7" />© {new Date().getFullYear()} BabiesIQ Cloud</footer><Toaster position="top-right" richColors/></div>;

@@ -3,6 +3,7 @@ import {useLocale} from '@/i18n/LocaleProvider';
 import BrandLogo from '@/components/BrandLogo';
 import NavIcon from '@/components/NavIcon';
 import MusicEcosystem from '@/components/MusicEcosystem';
+import RewardsGiftLauncher from '@/components/RewardsGiftLauncher';
 import '@/cloud-motion.css';
 import ApperIcon from '@/components/ApperIcon';
 import SharedInfrastructure from '@/components/cloud/SharedInfrastructure';
@@ -102,6 +103,7 @@ export default function Home() {
       </section>
 
       <MusicEcosystem/>
+      <RewardsGiftLauncher/>
     </main>
   );
 }

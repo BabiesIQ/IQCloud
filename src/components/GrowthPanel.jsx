@@ -1,17 +1,21 @@
 import {useEffect,useState} from 'react';
-import {useNavigate} from 'react-router-dom';
+import {useNavigate,useLocation} from 'react-router-dom';
+import {rewardLogin} from '@/services/rewardNavigation';
 import {useLocale} from '@/i18n/LocaleProvider';
 import {apiRequest} from '@/services/apiClient';
 
 const panel='rounded-xl border p-4 sm:p-5';
 const button='rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50';
-export default function GrowthPanel(){
+export default function GrowthPanel({initialTab='wallet'}){
  const {t,formatINR}=useLocale();
  const navigate=useNavigate();
+ const location=useLocation();
+ const currentTarget='/dashboard/rewards'+location.search;
  const [data,setData]=useState(null);
  const [wallet,setWallet]=useState(null);
  const [ranking,setRanking]=useState(null);
- const [tab,setTab]=useState('wallet');
+ const [tab,setTab]=useState(initialTab);
+ useEffect(()=>{setTab(initialTab)},[initialTab]);
  const [kind,setKind]=useState('affiliate');
  const [channel,setChannel]=useState('');
  const [busy,setBusy]=useState(false);
@@ -22,22 +26,22 @@ export default function GrowthPanel(){
   const ctrl=new AbortController();
   apiRequest('/api/v1/growth',{signal:ctrl.signal}).then(setData).catch(e=>{
    if(ctrl.signal.aborted)return;
-   if(e.status===401){navigate('/login?next=%2Fdashboard%2Frewards',{replace:true});return}
+   if(e.status===401){navigate(rewardLogin(currentTarget),{replace:true});return}
    setError(e.message||'Growth account unavailable');
   });
   return()=>ctrl.abort();
- },[navigate,loadVersion]);
+ },[navigate,loadVersion,currentTarget]);
  useEffect(()=>{
   if(tab==='partners')return;
   const ctrl=new AbortController();
   const path=tab==='wallet'?'/api/v1/growth/wallet':'/api/v1/growth/leaderboard';
   apiRequest(path,{signal:ctrl.signal}).then(value=>{if(!ctrl.signal.aborted){if(tab==='wallet')setWallet(value);else setRanking(value)}}).catch(e=>{
    if(ctrl.signal.aborted)return;
-   if(e.status===401){navigate('/login?next=%2Fdashboard%2Frewards',{replace:true});return}
+   if(e.status===401){navigate(rewardLogin(currentTarget),{replace:true});return}
    setError(e.message||'Growth data unavailable');
   });
   return()=>ctrl.abort();
- },[tab,navigate,rankVersion]);
+ },[tab,navigate,rankVersion,currentTarget]);
  async function preference(optIn){
   setBusy(true);setError('');
   try{
