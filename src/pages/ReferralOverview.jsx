@@ -5,6 +5,7 @@ import {rewardLogin,rewardTab} from '@/services/rewardNavigation';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { apiRequest } from '@/services/apiClient';
 import GrowthPanel from '@/components/GrowthPanel';
+import RewardClaimForm from '@/components/RewardClaimForm';
 
 export default function ReferralOverview() {
  const {t}=useLocale();
@@ -14,6 +15,7 @@ export default function ReferralOverview() {
  const [data,setData]=useState(null);
  const [error,setError]=useState('');
  const [copied,setCopied]=useState(false);
+ const [revision,setRevision]=useState(0);
  useEffect(()=>{
   const ctrl=new AbortController();
   apiRequest('/api/v1/referrals',{signal:ctrl.signal}).then(setData).catch(e=>{
@@ -22,7 +24,7 @@ export default function ReferralOverview() {
    setError('Referral statistics unavailable');
   });
   return()=>ctrl.abort();
- },[navigate,location.search]);
+ },[navigate,location.search,revision]);
  async function copy() {
   try{await navigator.clipboard.writeText(data.link);setCopied(true);}catch{setCopied(false);}
  }
@@ -32,17 +34,17 @@ export default function ReferralOverview() {
   {!data&&!error&&<p role="status">{t('Loading…')}</p>}
   {error&&<p role="alert" className="text-amber-600">{t(error)}</p>}
   {data&&<>
-   <p className="rounded-xl border p-4 text-sm">{t(data.discountActive?'Eligible new customers can receive 10% off their first website purchase. Free VPS claims are not active yet.':'Referral tracking is available. Discounts and rewards are not active yet.')}</p>
+   <p className="rounded-xl border p-4 text-sm">{t(data.claimsActive?'Free VPS rewards are available for approved referrals. Payments undergo a 14-day hold and verification.':data.discountActive?'Eligible new customers can receive 10% off their first website purchase. Free VPS claims are not active yet.':'Referral tracking is available. Discounts and rewards are not active yet.')}</p>
    <div className="rounded-xl border p-4">
     <label htmlFor="referral-link" className="text-sm font-medium">{t('Your referral link')}</label>
     <div className="mt-2 flex flex-wrap gap-2"><input id="referral-link" readOnly value={data.link} className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2 text-sm" onFocus={e=>e.target.select()}/><button type="button" onClick={copy} className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">{t(copied?'Copied':'Copy')}</button></div>
    </div>
    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-    {[[t('Verified signups'),data.invited],[t('Payments pending review'),data.paymentCandidates],[t('Approved referrals'),data.approvedReferrals]].map(([label,value])=><div key={label} className="rounded-xl border p-4"><div className="text-sm text-muted-foreground">{label}</div><div className="mt-2 text-2xl font-semibold tabular-nums">{value}</div></div>)}
+    {[[t('Verified signups'),data.invited],[t('Payments pending review'),Math.max(0,data.paymentCandidates-data.approvedReferrals)],[t('Approved referrals'),data.approvedReferrals]].map(([label,value])=><div key={label} className="rounded-xl border p-4"><div className="text-sm text-muted-foreground">{label}</div><div className="mt-2 text-2xl font-semibold tabular-nums">{value}</div></div>)}
    </div>
    <div className="flex flex-wrap gap-2"><a className="rounded-lg border px-3 py-2 text-sm font-medium" href={'https://t.me/share/url?url='+encodeURIComponent(data.link)} target="_blank" rel="noopener noreferrer">Telegram</a><a className="rounded-lg border px-3 py-2 text-sm font-medium" href={'https://wa.me/?text='+encodeURIComponent(data.link)} target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
-   <h2 className="text-lg font-semibold">{t('Planned reward milestones')}</h2>
-   <div className="grid gap-3 sm:grid-cols-2">{data.tiers.map(tier=><div key={tier.referrals} className="rounded-xl border p-4"><p className="font-medium">{tier.ram} GB RAM · {tier.cpu} vCPU</p><p className="text-sm text-muted-foreground">{tier.referrals} {t('Approved referrals')} · {tier.days} {t('Days')}</p></div>)}</div>
+   <h2 className="text-lg font-semibold">{t(data.claimsActive?'Reward milestones':'Planned reward milestones')}</h2><button type="button" onClick={()=>setRevision(v=>v+1)} className="text-sm text-primary">{t("Refresh")}</button>
+   <div className="grid gap-3 sm:grid-cols-2">{data.tiers.map(tier=><div key={tier.referrals} className="rounded-xl border p-4"><p className="font-medium">{tier.ram} GB RAM · {tier.cpu} vCPU</p><p className="text-sm text-muted-foreground">{tier.referrals} {t('Approved referrals')} · {tier.days} {t('Days')}</p><progress className="mt-3 w-full accent-emerald-500" max={tier.referrals} value={Math.min(tier.referrals,data.approvedReferrals)}/>{data.claims?.some(x=>x.threshold===tier.referrals)?<Link to="/dashboard" className="mt-2 block text-sm text-primary">{t("Claim reserved — view VPS dashboard")}</Link>:data.claimsActive&&data.approvedReferrals>=tier.referrals?<RewardClaimForm tier={tier} onDone={()=>setRevision(v=>v+1)}/>:<p className="mt-2 text-xs text-muted-foreground">{data.approvedReferrals} / {tier.referrals}</p>}</div>)}</div>
    <GrowthPanel initialTab={requestedTab}/>
   </>}
  </main>;

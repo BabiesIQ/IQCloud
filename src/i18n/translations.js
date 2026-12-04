@@ -902,6 +902,21 @@ Object.assign(dictionaries.hi,{
   "Eligible new customers using a referral link. One discounted order per account; renewals and developer orders are excluded.": "रेफ़रल लिंक से आने वाले पात्र नए ग्राहकों के लिए। हर खाते में केवल एक छूट वाला ऑर्डर; नवीनीकरण और डेवलपर ऑर्डर शामिल नहीं हैं।",
   "Resume your existing discounted checkout or contact support before creating another payment.": "दूसरा भुगतान शुरू करने से पहले अपना मौजूदा छूट वाला ऑर्डर पूरा करें या सहायता टीम से संपर्क करें।"
 });
+Object.assign(dictionaries.hi,{
+  "Claim rewards": "पुरस्कार पाएँ",
+  "Referral rewards": "रेफ़रल पुरस्कार",
+  "Enable free VPS rewards": "मुफ़्त VPS पुरस्कार चालू करें",
+  "Lifetime claim limit": "कुल पुरस्कार सीमा",
+  "Reserved claims": "आरक्षित पुरस्कार",
+  "Disabling stops new claims; queued VPS may still be created.": "बंद करने पर नए पुरस्कार नहीं मिलेंगे; पहले से आरक्षित VPS बन सकते हैं।",
+  "Reward milestones": "पुरस्कार लक्ष्य",
+  "Claim free VPS": "मुफ़्त VPS पाएँ",
+  "Confirm claim": "पुरस्कार की पुष्टि करें",
+  "Free VPS rewards are available for approved referrals. Payments undergo a 14-day hold and verification.": "स्वीकृत रेफ़रल पर मुफ़्त VPS पुरस्कार उपलब्ध हैं। भुगतान की 14 दिन की प्रतीक्षा और जाँच होती है।",
+  "Each milestone can be claimed once, subject to campaign availability.": "योजना की उपलब्धता के अनुसार हर लक्ष्य का पुरस्कार एक बार लिया जा सकता है।",
+  "Claim reserved — view VPS dashboard": "पुरस्कार आरक्षित है — VPS डैशबोर्ड देखें",
+  "Yes. Claim an available milestone after your paid referrals pass verification.": "हाँ। भुगतान वाले रेफ़रल की जाँच पूरी होने पर उपलब्ध पुरस्कार लें।"
+});
 export const UI_DICTIONARIES=dictionaries;
 export const PROTECTED_BRANDS=Object.freeze(["BabiesIQ Cloud","BabiesIQ","Razorpay","PayPal","Cloudflare","Ubuntu","Debian"]);
 export function keepBrandTerms(source,translated){
