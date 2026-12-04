@@ -5,7 +5,7 @@ const tiers=[[5,1,1],[10,2,2],[25,4,4],[50,8,8]];
 const asset=name=>'/assets/'+name+'.svg';
 const steps=[
  ['rewards-share','Share your invitation','Open your rewards dashboard and copy your personal referral link.'],
- ['rewards-verify','Bring paying customers','Invite new customers who sign up and make a genuine VPS purchase. Payments require verification and fraud review.'],
+ ['rewards-verify','Bring paying customers','Invite new customers who sign up and make a genuine VPS purchase. Verified captured payments count immediately.'],
  ['rewards-server','Unlock your reward','When rewards are activated, approved referrals will count towards configured VPS milestones.'],
 ];
 const features=[
@@ -15,7 +15,7 @@ const features=[
 ];
 const faqs=[
  ['Is the free VPS offer active?','Not yet. Free VPS claims are inactive. Eligible new customers can check the first-purchase discount at checkout.'],
- ['Does signing up count as a successful referral?','No. A new account must make a genuine paid purchase and pass payment, refund and fraud review.'],
+ ['Does signing up count as a successful referral?','No. A new account must make a genuine first VPS purchase. Verified captured payments count immediately; refunded or disputed payments are excluded.'],
  ['Can I refer myself?','No. Self-referrals, fake accounts and refunded or disputed purchases are not eligible.'],
  ['Will friends get a discount on every purchase?','No. The 10% referral discount is for an eligible first website purchase only, after normal billing-term savings.'],
  ['Can I use a developer API order for a referral?','Not currently. Developer API orders are not included in referral tracking.'],
@@ -34,7 +34,7 @@ export default function RewardsPublic({mode='rewards'}){
    <div className="space-y-5"><div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary"><img src={asset('referral-gift')} alt="" width="22" height="22"/>{t(active?'Referral rewards':'Rewards program preview')}</div>
     <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">{t(title)}</h1>
     <p className="max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">{t(isPartner?'Grow your community with BabiesIQ Cloud. Apply to become an affiliate or community ambassador.':isRanking?'See monthly referral candidates and choose whether to join the anonymous ranking.':'Share BabiesIQ Cloud with your friends and help them discover affordable Linux hosting. Track your invitations from one dashboard.')}</p>
-    <p className="rounded-xl border border-amber-500/25 bg-amber-500/5 px-3 py-2 text-xs leading-6">{t(active?'Free VPS rewards are available for approved referrals. Payments undergo a 14-day hold and verification.':'Check first-purchase discount eligibility at checkout. Free VPS claims are not active yet.')}</p>
+    <p className="rounded-xl border border-amber-500/25 bg-amber-500/5 px-3 py-2 text-xs leading-6">{t(active?'Free VPS rewards are available for approved referrals. Verified captured payments count immediately.':'Check first-purchase discount eligibility at checkout. Free VPS claims are not active yet.')}</p>
     <div className="flex flex-wrap gap-3"><Link className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground" to={destination}>{t('Get started')} <span aria-hidden="true" className="ms-2">↗</span></Link><Link className="inline-flex min-h-12 items-center justify-center rounded-xl border px-5 text-sm font-medium hover:bg-muted" to="/docs/invite-user">{t('How it works')}</Link></div>
    </div>
    <img className="mx-auto h-auto w-full max-w-sm" src={asset(isPartner?'growth-partner':isRanking?'rewards-trophy':'rewards-hero')} width={isPartner||isRanking?64:440} height={isPartner||isRanking?64:300} alt="" decoding="async"/>

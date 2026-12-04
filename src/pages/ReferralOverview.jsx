@@ -23,7 +23,8 @@ export default function ReferralOverview() {
    if(e.status===401){navigate(loginDestination(),{replace:true});return;}
    setError('Referral statistics unavailable');
   });
-  return()=>ctrl.abort();
+  const timer=setInterval(()=>{if(document.visibilityState==='visible')apiRequest('/api/v1/referrals',{signal:ctrl.signal}).then(value=>{if(!ctrl.signal.aborted)setData(value)}).catch(()=>{})},5000);
+  return()=>{clearInterval(timer);ctrl.abort()};
  },[navigate,location.search,revision]);
  async function copy() {
   try{await navigator.clipboard.writeText(data.link);setCopied(true);}catch{setCopied(false);}
@@ -34,7 +35,7 @@ export default function ReferralOverview() {
   {!data&&!error&&<p role="status">{t('Loading…')}</p>}
   {error&&<p role="alert" className="text-amber-600">{t(error)}</p>}
   {data&&<>
-   <p className="rounded-xl border p-4 text-sm">{t(data.claimsActive?'Free VPS rewards are available for approved referrals. Payments undergo a 14-day hold and verification.':data.discountActive?'Eligible new customers can receive 10% off their first website purchase. Free VPS claims are not active yet.':'Referral tracking is available. Discounts and rewards are not active yet.')}</p>
+   <p className="rounded-xl border p-4 text-sm">{t(data.claimsActive?'Free VPS rewards are available for approved referrals. Verified captured payments count immediately.':data.discountActive?'Eligible new customers can receive 10% off their first website purchase. Free VPS claims are not active yet.':'Referral tracking is available. Discounts and rewards are not active yet.')}</p>
    <div className="rounded-xl border p-4">
     <label htmlFor="referral-link" className="text-sm font-medium">{t('Your referral link')}</label>
     <div className="mt-2 flex flex-wrap gap-2"><input id="referral-link" readOnly value={data.link} className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2 text-sm" onFocus={e=>e.target.select()}/><button type="button" onClick={copy} className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">{t(copied?'Copied':'Copy')}</button></div>
