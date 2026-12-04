@@ -918,6 +918,7 @@ Object.assign(dictionaries.hi,{
   "Yes. Claim an available milestone after your paid referrals pass verification.": "हाँ। भुगतान वाले रेफ़रल की जाँच पूरी होने पर उपलब्ध पुरस्कार लें।"
 });
 Object.assign(dictionaries.hi,{'Explore rewards':'पुरस्कार देखें'});
+Object.assign(dictionaries.hi,{"Invite friends, earn FREE VPS rewards, and aim for the top of the leaderboard! Every verified first purchase brings you closer to your next reward.":"दोस्तों को आमंत्रित करें, मुफ़्त VPS पुरस्कार पाएँ और लीडरबोर्ड में शीर्ष पर पहुँचने का लक्ष्य रखें! हर सत्यापित पहली खरीद आपको अगले पुरस्कार के और करीब लाती है।"});
 export const UI_DICTIONARIES=dictionaries;
 export const PROTECTED_BRANDS=Object.freeze(["BabiesIQ Cloud","BabiesIQ","Razorpay","PayPal","Cloudflare","Ubuntu","Debian"]);
 export function keepBrandTerms(source,translated){
