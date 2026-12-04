@@ -9,3 +9,6 @@
 .iq-rewards-gift:focus-visible{outline:3px solid #10b981;outline-offset:4px}
 @keyframes iq-reward-wiggle{0%,70%,100%{transform:translateY(0) rotate(0)}76%{transform:translateY(-4px) rotate(-9deg)}83%{transform:translateY(-2px) rotate(7deg)}91%{transform:translateY(0) rotate(-3deg)}}
 @media(prefers-reduced-motion:reduce){.iq-rewards-gift-icon{animation:none}.iq-rewards-gift{transition:none}}
+
+/* On small screens prioritize the consent interface, without hiding the offer from navigation. */
+@media(max-width:640px){html:has(.iq-cookie-consent) .iq-rewards-gift{visibility:hidden}}

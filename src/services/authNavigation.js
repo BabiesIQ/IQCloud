@@ -24,6 +24,10 @@ export function safeAuthDestination(raw,{local=false}={}){
  return canonical+(out.size?'?'+out.toString():'');
 }
 export function currentDestination(){return window.location.pathname+window.location.search}
+export function pendingAuthDestination(){
+ try{const saved=JSON.parse(sessionStorage.getItem(STORE)||'null');if(saved&&Date.now()-saved.at<30*60*1000&&Date.now()>=saved.at)return safeAuthDestination(saved.destination)}catch{}
+ return '';
+}
 export function loginDestination(raw=currentDestination()){
  const local=safeAuthDestination(raw,{local:true})||'/dashboard',safe=safeAuthDestination(local);
  try{sessionStorage.setItem(STORE,JSON.stringify({destination:local,at:Date.now()}))}catch{}

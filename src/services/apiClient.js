@@ -18,6 +18,7 @@ import {isProtectedPath} from '@/services/authNavigation';
 
 export async function apiRequest(path, { method = 'GET', body, headers = {}, signal } = {}) {
   if (!path.startsWith('/') || path.startsWith('//')) throw Error('API path must be relative');
+  const requestPage=window.location.pathname+window.location.search;
   const response = await fetch(APP_RUNTIME_DEFAULTS.apiBaseUrl + path, {
     method, credentials: 'include', signal,
     headers: { 'Accept-Language': getPreferences().language, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...headers },
@@ -25,7 +26,12 @@ export async function apiRequest(path, { method = 'GET', body, headers = {}, sig
   });
   const raw = await response.json().catch(() => null);
   const data = normalizeVisibleMessages(raw);
-  if (response.status===401&&!path.startsWith('/api/v1/admin/')&&isProtectedPath(window.location.pathname))window.dispatchEvent(new Event('iqcloud:session-expired'));
+  // Ignore responses from a page the customer already left. A failed
+  // password reauthentication must not be mistaken for an expired session.
+  if(response.status===401&&!signal?.aborted&&!path.startsWith('/api/v1/admin/')&&requestPage===window.location.pathname+window.location.search&&isProtectedPath(window.location.pathname)){
+   const reason=String(data?.error||'').trim();
+   if(path==='/api/v1/auth/me'||/^(unauthorized|login required|please sign in|session expired|authentication required|invalid session|not authenticated)[.!]?$/i.test(reason))window.dispatchEvent(new Event('iqcloud:session-expired'));
+  }
   if (!response.ok) { const error = new Error(data?.error || 'Request failed'); error.details = data || {}; error.status = response.status; throw error; }
   return data;
 }

@@ -12,7 +12,7 @@ import LanguageSelector from '@/components/LanguageSelector';
 import { getPreferences, updatePreferences } from '@/config/runtime.config';
 import { apiRequest } from '@/services/apiClient';
 import { captureReferral, clearReferral } from '@/services/referralCapture';
-import {isProtectedPath,safeAuthDestination,restoreAuthDestination,clearAuthDestination} from '@/services/authNavigation';
+import {isProtectedPath,safeAuthDestination,restoreAuthDestination,clearAuthDestination,pendingAuthDestination} from '@/services/authNavigation';
 import SessionGate from '@/components/SessionGate';
 import CookieConsent from '@/components/CookieConsent';
 import {openCookiePreferences} from '@/services/cookieConsent';
@@ -202,7 +202,7 @@ function Auth({ signup = false }) {
   const [code, setCode] = useState('');
   const googleError = new URLSearchParams(window.location.search).get('google_error');
   const googleMessages = { unavailable: 'Google sign-in is not configured yet.', account_exists: 'This email already belongs to an account.', link_verification_required: 'For non-Gmail addresses, additional verification is required before linking an existing account.', account_conflict: 'This account is already connected to another Google identity. Contact support.', expired_state: 'Google sign-in expired. Please try again.', invalid_request: 'Google sign-in could not be verified. Please retry.', unverified_email: 'Google did not confirm a verified email.', authorization_failed: 'Google authorization failed.' };
-  const requestedNext=safeAuthDestination(new URLSearchParams(window.location.search).get('next'));
+  const requestedNext=safeAuthDestination(new URLSearchParams(window.location.search).get('next'))||(googleError?pendingAuthDestination():'');
   const nextPath=restoreAuthDestination(requestedNext);
   const nextQuery=requestedNext?'?next='+encodeURIComponent(requestedNext):'';
   const startGoogle=()=>{const ref=captureReferral();const prefs=getPreferences();const query=new URLSearchParams({lang:prefs.language});if(ref)query.set('ref',ref);if(requestedNext)query.set('next',requestedNext);try{if(requestedNext)sessionStorage.setItem('iqcloud:rewards-return',requestedNext)}catch{}window.location.assign(prefs.apiBaseUrl+'/api/v1/auth/google/start?'+query)};

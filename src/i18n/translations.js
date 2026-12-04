@@ -880,6 +880,19 @@ Object.assign(dictionaries.hi,{
   "Loading…": "लोड हो रहा है…"
 });
 for(const [locale,copy] of Object.entries(privacyLocales)){dictionaries[locale]??={};Object.assign(dictionaries[locale],copy)}
+Object.assign(dictionaries.hi,{
+  "Unable to check your session. Please try again.": "आपके लॉग इन सत्र की जाँच नहीं हो सकी। फिर से कोशिश करें।",
+  "Checking your session…": "आपके लॉग इन सत्र की जाँच हो रही है…",
+  "Signing in…": "लॉग इन हो रहा है…",
+  "Essential storage": "ज़रूरी स्टोरेज",
+  "Secure account and admin session cookies, temporary Google OAuth state, language and theme preferences, and consent settings are used to operate the service. Referral links may be remembered temporarily in the current browser tab during signup.": "सेवा चलाने के लिए सुरक्षित खाता और एडमिन सत्र की कुकी, अस्थायी Google OAuth जानकारी, भाषा और थीम की पसंद तथा सहमति सेटिंग का इस्तेमाल होता है। खाता बनाते समय रेफ़रल लिंक मौजूदा ब्राउज़र टैब में अस्थायी रूप से सहेजा जा सकता है।",
+  "Optional tracking": "वैकल्पिक ट्रैकिंग",
+  "No optional analytics or marketing scripts are currently installed. Your consent choices are saved on this browser. Optional tracking must remain off unless you permit the relevant category.": "फ़िलहाल कोई वैकल्पिक विश्लेषण या मार्केटिंग स्क्रिप्ट नहीं लगी है। आपकी सहमति की पसंद इसी ब्राउज़र में सहेजी जाती है। संबंधित श्रेणी की अनुमति देने तक वैकल्पिक ट्रैकिंग बंद रहेगी।",
+  "Payment providers": "भुगतान सेवा प्रदाता",
+  "Razorpay, PayPal and Google may use their own cookies when you use their services. Their privacy policies apply to their own sites.": "Razorpay, PayPal और Google की सेवाएँ इस्तेमाल करने पर वे अपनी कुकी इस्तेमाल कर सकते हैं। उनकी वेबसाइट पर उनकी अपनी गोपनीयता नीति लागू होती है।",
+  "Manage your choices": "अपनी पसंद बदलें",
+  "You can change your preferences at any time using Cookie preferences. Clearing browser storage may sign you out or remove your saved choices.": "कुकी की पसंद से आप किसी भी समय अपनी सेटिंग बदल सकते हैं। ब्राउज़र स्टोरेज साफ़ करने से आप लॉग आउट हो सकते हैं या सहेजी गई पसंद हट सकती है।"
+});
 export const UI_DICTIONARIES=dictionaries;
 export const PROTECTED_BRANDS=Object.freeze(["BabiesIQ Cloud","BabiesIQ","Razorpay","PayPal","Cloudflare","Ubuntu","Debian"]);
 export function keepBrandTerms(source,translated){
