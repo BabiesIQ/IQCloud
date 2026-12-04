@@ -20,22 +20,25 @@ import CloudPreferences from '@/components/CloudPreferences';
 import PasswordSettings from '@/components/PasswordSettings';
 import PasswordField from '@/components/PasswordField';
 import Home from '@/pages/Home';
-import Dashboard from '@/pages/Dashboard';
-import CreateInstance from '@/pages/CreateInstance';
-import ServerCheckout from '@/pages/ServerCheckout';
-import CustomPorts from '@/pages/CustomPorts';
-import Domains from '@/pages/Domains';
-import DomainManager from '@/pages/DomainManager';
-import InstancePasswordReset from '@/pages/InstancePasswordReset';
-import Pricing from '@/pages/Pricing';
-import CurrencyPage from '@/pages/CurrencyPage';
-import Docs from '@/pages/Docs';
-import Terms from '@/pages/Terms';
-import Privacy from '@/pages/Privacy';
-import PasswordRecovery from '@/pages/auth/PasswordRecovery';
-import SecurityCenter from '@/pages/SecurityCenter';
-import Notifications from '@/pages/Notifications';
-import AdminDashboard, {AdminLogin} from '@/pages/AdminConsole';
+import PageSEO from '@/components/PageSEO';
+const Dashboard=lazy(()=>import('@/pages/Dashboard'));
+const CreateInstance=lazy(()=>import('@/pages/CreateInstance'));
+const ServerCheckout=lazy(()=>import('@/pages/ServerCheckout'));
+const CustomPorts=lazy(()=>import('@/pages/CustomPorts'));
+const Domains=lazy(()=>import('@/pages/Domains'));
+const DomainManager=lazy(()=>import('@/pages/DomainManager'));
+const InstancePasswordReset=lazy(()=>import('@/pages/InstancePasswordReset'));
+const Pricing=lazy(()=>import('@/pages/Pricing'));
+const CurrencyPage=lazy(()=>import('@/pages/CurrencyPage'));
+const Docs=lazy(()=>import('@/pages/Docs'));
+const Terms=lazy(()=>import('@/pages/Terms'));
+const Privacy=lazy(()=>import('@/pages/Privacy'));
+const PasswordRecovery=lazy(()=>import('@/pages/auth/PasswordRecovery'));
+const SecurityCenter=lazy(()=>import('@/pages/SecurityCenter'));
+const Notifications=lazy(()=>import('@/pages/Notifications'));
+const AdminDashboard=lazy(()=>import('@/pages/AdminConsole'));
+const AdminLogin=lazy(()=>import('@/pages/AdminConsole').then(m=>({default:m.AdminLogin})));
+const HostingGuide=lazy(()=>import('@/pages/HostingGuide'));
 
 function Header() {
   const {t} = useLocale();
@@ -260,11 +263,11 @@ function Shell() {
   const navigate=useNavigate();
   useEffect(()=>{captureReferral(location.search);if(location.pathname==='/dashboard'){try{const saved=sessionStorage.getItem('iqcloud:rewards-return');sessionStorage.removeItem('iqcloud:rewards-return');const destination=safeAuthDestination(saved==='1'?'/dashboard/rewards':saved);if(destination){const target=restoreAuthDestination(destination);clearReferral();clearAuthDestination();navigate(target,{replace:true});}}catch{}}},[location.pathname,location.search,navigate]);
   if(location.pathname==='/admin'||location.pathname.startsWith('/admin/')){
-    return <div className="iq-admin-root min-h-screen"><Routes>
+    return <div className="iq-admin-root min-h-screen"><PageSEO/><RewardPage><Routes>
       <Route path="/admin/login" element={<AdminLogin/>}/>
       <Route path="/admin" element={<AdminDashboard/>}/>
       <Route path="/admin/*" element={<Navigate to="/admin" replace/>}/>
-    </Routes><Toaster position="top-right" richColors/></div>;
+    </Routes></RewardPage><Toaster position="top-right" richColors/></div>;
   }
   const content=<Routes>
     <Route path="/" element={<Home/>}/>
@@ -278,6 +281,7 @@ function Shell() {
     <Route path="/notifications" element={<Notifications/>}/>
     <Route path="/settings" element={<main className="mx-auto max-w-xl space-y-5 px-5 py-12"><div><p className="text-xs font-semibold uppercase tracking-widest text-emerald-500">Account settings</p><h1 className="mt-2 text-3xl font-semibold">Preferences</h1><p className="mt-2 text-sm text-muted-foreground">Customize your experience and manage account security.</p></div><CloudPreferences/><PasswordSettings/></main>}/>
     <Route path="/pricing" element={<Pricing/>}/>
+    <Route path="/hosting/:slug" element={<HostingGuide/>}/>
     <Route path="/currency" element={<CurrencyPage/>}/>
     <Route path="/configure" element={<CreateInstance/>}/>
     <Route path="/dashboard/instances/new" element={<CreateInstance/>}/>
@@ -307,9 +311,9 @@ function Shell() {
     <Route path="/dashboard/rewards" element={<RewardPage><ReferralOverview/></RewardPage>}/>
     <Route path="/dashboard/wallet" element={<Navigate to="/dashboard/rewards?tab=wallet" replace/>}/>
     <Route path="/instances" element={<Navigate to="/dashboard" replace/>}/>
-    <Route path="*" element={<StatusPage title="Page not found"/>}/>
+    <Route path="*" element={<main className="mx-auto max-w-3xl px-5 py-16"><h1 className="text-3xl font-semibold">Page not found</h1><Link to="/" className="mt-4 inline-block text-primary">Back to home</Link></main>}/>
   </Routes>;
-  return <div className="iq-shell min-h-screen bg-background text-foreground"><Header/><SiteMotion>{isProtectedPath(location.pathname)?<SessionGate>{content}</SessionGate>:content}</SiteMotion><LanguageSelector/><footer className="flex items-center justify-center gap-2 border-t px-5 py-8 pb-20 text-center text-xs text-muted-foreground"><BrandLogo size={26} className="h-7 w-7" />© {new Date().getFullYear()} BabiesIQ Cloud <button type="button" className="underline underline-offset-2" onClick={openCookiePreferences}>Cookie preferences</button></footer><Toaster position="top-right" richColors/></div>;
+  return <div className="iq-shell min-h-screen bg-background text-foreground"><PageSEO/><Header/><SiteMotion><RewardPage>{isProtectedPath(location.pathname)?<SessionGate>{content}</SessionGate>:content}</RewardPage></SiteMotion><LanguageSelector/><footer className="flex flex-wrap items-center justify-center gap-2 border-t px-5 py-8 pb-20 text-center text-xs text-muted-foreground"><Link to="/hosting/linux-vps-hosting" className="underline underline-offset-2">Hosting guides</Link><span aria-hidden="true">·</span><BrandLogo size={26} className="h-7 w-7" />© {new Date().getFullYear()} BabiesIQ Cloud <button type="button" className="underline underline-offset-2" onClick={openCookiePreferences}>Cookie preferences</button></footer><Toaster position="top-right" richColors/></div>;
 }
 export default function App() {
   return <ThemeProvider><LocaleProvider><BrowserRouter><Shell/><SupportLauncher/><CookieConsent/></BrowserRouter></LocaleProvider></ThemeProvider>;
