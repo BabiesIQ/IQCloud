@@ -3,6 +3,7 @@ import {Link,useNavigate} from 'react-router-dom';
 import {apiRequest} from '@/services/apiClient';
 import BrandLogo from '@/components/BrandLogo';
 import AdminVPSManager from '@/components/AdminVPSManager';
+import AdminGrowthManager from '@/components/AdminGrowthManager';
 import {Activity,AlertTriangle,ArrowLeft,ArrowRight,BarChart3,CalendarDays,CheckCircle2,ChevronLeft,ChevronRight,Clock3,CreditCard,Eye,EyeOff,FileClock,KeyRound,LoaderCircle,LockKeyhole,LogOut,RefreshCw,Search,Server,ShieldCheck,Trash2,Users,Wallet} from 'lucide-react';
 
 const ADMIN_EMAIL='uk77061@gmail.com';
@@ -13,6 +14,7 @@ const SECTIONS=[
  {id:'orders',label:'Payments',icon:CreditCard},
  {id:'logins',label:'Login activity',icon:Activity},
  {id:'audit',label:'Audit log',icon:FileClock},
+ {id:'growth',label:'Growth',icon:Wallet},
 ];
 const money=value=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format((Number(value)||0)/100);
 const orderMoney=(value,currency)=>{
@@ -92,6 +94,7 @@ export default function AdminDashboard(){
   setBusy(true);setError('');
   try{
    if(activeTab==='overview'){const r=await apiRequest('/api/v1/admin/overview');setOverview(r.stats||{})}
+   else if(activeTab==='growth'){setRows([]);setTotal(0)}
    else{
     const params=new URLSearchParams({page:String(activePage)});
     if((activeTab==='users'||activeTab==='servers')&&activeQuery)params.set('search',activeQuery);
@@ -139,6 +142,7 @@ export default function AdminDashboard(){
      <p className="mt-2 text-sm text-muted-foreground">{tab==='overview'?'Live database metrics for your Cloud platform.':tab==='users'?'Search accounts and manage security without seeing customer passwords.':tab==='servers'?'Create complimentary VPS, inspect customer IDs, and manage validity or deletion.':tab==='orders'?'Review gateway payment records and purchase history.':tab==='logins'?'Successful login history recorded since deployment.':'Operator action history.'}</p>
     </div>
     <Notice error={error} message={message}/>
+    {tab==='growth'&&<AdminGrowthManager/>}
     {tab==='overview'&&<>
      {busy&&!overview?<Spinner/>:<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       <Stat title="All users" value={stats.users} icon={Users}/>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { apiRequest } from '@/services/apiClient';
+import GrowthPanel from '@/components/GrowthPanel';
 
 export default function ReferralOverview() {
  const {t}=useLocale();
@@ -37,6 +38,7 @@ export default function ReferralOverview() {
    </div>
    <h2 className="text-lg font-semibold">{t('Planned reward milestones')}</h2>
    <div className="grid gap-3 sm:grid-cols-2">{data.tiers.map(tier=><div key={tier.referrals} className="rounded-xl border p-4"><p className="font-medium">{tier.ram} GB RAM · {tier.cpu} vCPU</p><p className="text-sm text-muted-foreground">{tier.referrals} {t('Approved referrals')} · {tier.days} {t('Days')}</p></div>)}</div>
+   <GrowthPanel/>
   </>}
  </main>;
 }
