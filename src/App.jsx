@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, lazy, Suspense } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { Bell, MoonStar, SunDim, Sparkles } from 'lucide-react';
@@ -11,6 +11,7 @@ import { LocaleProvider, useLocale } from '@/i18n/LocaleProvider';
 import LanguageSelector from '@/components/LanguageSelector';
 import { getPreferences, updatePreferences } from '@/config/runtime.config';
 import { apiRequest } from '@/services/apiClient';
+import { captureReferral, clearReferral } from '@/services/referralCapture';
 import CloudPreferences from '@/components/CloudPreferences';
 import PasswordSettings from '@/components/PasswordSettings';
 import PasswordField from '@/components/PasswordField';
@@ -117,7 +118,7 @@ function Header() {
   }
   const menuItems = [
     { to: '/', label: 'Home', icon: 'home' },
-    ...(account ? [{ to: '/dashboard', label: 'Dashboard', icon: 'dashboard' }, { to: '/security', label: 'Security Center', icon: 'security' }] : []),
+    ...(account ? [{ to: '/dashboard', label: 'Dashboard', icon: 'dashboard' }, { to: '/dashboard/rewards', label: 'Referral program', icon: 'dashboard' }, { to: '/security', label: 'Security Center', icon: 'security' }] : []),
     { to: '/pricing', label: 'Pricing', icon: 'pricing' },
     { to: '/currency', label: 'Currency', icon: 'currency' },
     ...(account ? [{ to: '/settings', label: 'Preferences', icon: 'preferences' }] : []),
@@ -182,6 +183,7 @@ function Header() {
     </div>
   </>;
 }
+const ReferralOverview=lazy(()=>import('@/pages/ReferralOverview'));
 function Auth({ signup = false }) {
   const navigate = useNavigate();
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', password: '' });
@@ -191,23 +193,28 @@ function Auth({ signup = false }) {
   const [code, setCode] = useState('');
   const googleError = new URLSearchParams(window.location.search).get('google_error');
   const googleMessages = { unavailable: 'Google sign-in is not configured yet.', account_exists: 'This email already belongs to an account.', link_verification_required: 'For non-Gmail addresses, additional verification is required before linking an existing account.', account_conflict: 'This account is already connected to another Google identity. Contact support.', expired_state: 'Google sign-in expired. Please try again.', invalid_request: 'Google sign-in could not be verified. Please retry.', unverified_email: 'Google did not confirm a verified email.', authorization_failed: 'Google authorization failed.' };
-  const startGoogle = () => { window.location.assign(getPreferences().apiBaseUrl + '/api/v1/auth/google/start'); };
+  const rewardsNext = new URLSearchParams(window.location.search).get('next')==='/dashboard/rewards';
+  const nextPath = rewardsNext?'/dashboard/rewards':'/dashboard';
+  const nextQuery = rewardsNext?'?next=%2Fdashboard%2Frewards':'';
+  const startGoogle = () => { const ref=captureReferral(); if(rewardsNext){try{sessionStorage.setItem('iqcloud:rewards-return','1')}catch{}} window.location.assign(getPreferences().apiBaseUrl + '/api/v1/auth/google/start'+(ref?'?ref='+encodeURIComponent(ref):'')); };
   async function submit(e) {
     e.preventDefault(); setBusy(true); setError('');
     try {
       if (signup) {
         if (verificationPending) {
           const result = await apiRequest('/api/v1/auth/signup/verify', { method: 'POST', body: { email: form.email, code } });
-          if (result.ok) { navigate('/login'); return; }
+          if (result.ok) { clearReferral(); navigate('/login'+nextQuery); return; }
         } else {
-          await apiRequest('/api/v1/auth/signup/start', { method: 'POST', body: form });
+          await apiRequest('/api/v1/auth/signup/start', { method: 'POST', body: {...form,referralCode:captureReferral()} });
           setVerificationPending(true);
         }
         return;
       }
       await apiRequest('/api/v1/auth/login', { method: 'POST', body: { email: form.email, password: form.password } });
+      clearReferral();
+      try{sessionStorage.removeItem('iqcloud:rewards-return')}catch{}
       window.dispatchEvent(new Event('iqcloud:auth-changed'));
-      navigate('/dashboard');
+      navigate(nextPath);
     } catch (e) { setError(e.message || 'Request failed'); } finally { setBusy(false); }
   }
   return <main className="mx-auto max-w-md px-5 py-20">
@@ -230,7 +237,7 @@ function Auth({ signup = false }) {
       <button type="button" onClick={startGoogle} className="flex w-full items-center justify-center gap-3 rounded-xl border bg-background px-4 py-3 text-sm font-medium hover:bg-muted" aria-label="Continue with Google"><span className="font-bold text-lg text-blue-500">G</span> Continue with Google</button>
       {googleError && <p role="alert" className="mt-3 text-sm text-amber-600">{googleMessages[googleError] || 'Google sign-in failed. Please retry.'}</p>}
     </div>
-    <div className="mt-5 flex justify-between text-sm"><Link to={signup?'/login':'/signup'}>{signup?'Sign in instead':'Create account'}</Link><Link to="/forgot-password">Forgot password?</Link></div>
+    <div className="mt-5 flex justify-between text-sm"><Link to={(signup?'/login':'/signup')+nextQuery}>{signup?'Sign in instead':'Create account'}</Link><Link to="/forgot-password">Forgot password?</Link></div>
     <p className="mt-8 text-xs text-muted-foreground">Your account is protected by email verification and secure sessions.</p>
   </main>;
 }
@@ -241,6 +248,8 @@ function StatusPage({ title }) {
 }
 function Shell() {
   const location=useLocation();
+  const navigate=useNavigate();
+  useEffect(()=>{captureReferral(location.search);if(location.pathname==='/dashboard'){try{if(sessionStorage.getItem('iqcloud:rewards-return')==='1'){sessionStorage.removeItem('iqcloud:rewards-return');clearReferral();navigate('/dashboard/rewards',{replace:true});}}catch{}}},[location.pathname,location.search,navigate]);
   if(location.pathname==='/admin'||location.pathname.startsWith('/admin/')){
     return <div className="iq-admin-root min-h-screen"><Routes>
       <Route path="/admin/login" element={<AdminLogin/>}/>
@@ -277,6 +286,7 @@ function Shell() {
     <Route path="/terms" element={<Terms/>}/>
     <Route path="/privacy" element={<Privacy/>}/>
     <Route path="/dashboard" element={<Dashboard/>}/>
+    <Route path="/dashboard/rewards" element={<Suspense fallback={<main className="p-6" role="status">Loading…</main>}><ReferralOverview/></Suspense>}/>
     <Route path="/instances" element={<Navigate to="/dashboard" replace/>}/>
     <Route path="*" element={<StatusPage title="Page not found"/>}/>
   </Routes></SiteMotion><LanguageSelector/><footer className="flex items-center justify-center gap-2 border-t px-5 py-8 pb-20 text-center text-xs text-muted-foreground"><BrandLogo size={26} className="h-7 w-7" />© {new Date().getFullYear()} BabiesIQ Cloud</footer><Toaster position="top-right" richColors/></div>;
