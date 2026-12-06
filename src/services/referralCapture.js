@@ -17,3 +17,12 @@ export function captureReferral(search = window.location.search) {
 export function clearReferral() {
  try { sessionStorage.removeItem(KEY); } catch {}
 }
+
+export function referralSignupPath(search='') {
+ const code=normalizeReferral(new URLSearchParams(search).get('ref'));
+ return code?'/signup?ref='+code:'';
+}
+export function referralShareLink(code) {
+ const valid=normalizeReferral(code);
+ return valid?'https://cloud.babiesiq.tech/signup?ref='+valid:'';
+}

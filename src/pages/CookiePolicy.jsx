@@ -3,6 +3,7 @@ import {useLocale} from '@/i18n/LocaleProvider';
 import {openCookiePreferences} from '@/services/cookieConsent';
 const sections=[
  ['Essential storage','Secure account and admin session cookies, temporary Google OAuth state, language and theme preferences, and consent settings are used to operate the service. Referral links may be remembered temporarily in the current browser tab during signup.'],
+ ['Referral security','A random first-party security cookie is used to prevent repeated referral benefits in the same browser. It lasts up to 365 days. The server stores a hashed identifier, not a hardware fingerprint.'],
  ['Optional tracking','No optional analytics or marketing scripts are currently installed. Your consent choices are saved on this browser. Optional tracking must remain off unless you permit the relevant category.'],
  ['Payment providers','Razorpay, PayPal and Google may use their own cookies when you use their services. Their privacy policies apply to their own sites.'],
  ['Manage your choices','You can change your preferences at any time using Cookie preferences. Clearing browser storage may sign you out or remove your saved choices.'],

@@ -29,13 +29,14 @@ export default function RewardsPublic({mode='rewards'}){
  const isPartner=mode==='affiliate',isRanking=mode==='leaderboard';
  const title=isPartner?'Affiliate and ambassador programs':isRanking?'Monthly referral leaderboard':'Invite friends. Earn free VPS rewards.';
  const destination='/dashboard/rewards'+(isPartner?'?tab=partners':isRanking?'?tab=leaderboard':'');
+ const guide=isPartner?'/docs/invite-user?section=affiliate':'/docs/invite-user';
  return <main className="mx-auto max-w-6xl space-y-12 px-5 py-12 sm:py-16">
   <header className="grid items-center gap-8 overflow-hidden rounded-3xl border border-primary/20 bg-card p-6 sm:p-10 md:grid-cols-[1.15fr_1fr]">
    <div className="space-y-5"><div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary"><img src={asset('referral-gift')} alt="" width="22" height="22"/>{t(active?'Referral rewards':'Rewards program preview')}</div>
     <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">{t(title)}</h1>
     <p className="max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">{t(isPartner?'Grow your community with BabiesIQ Cloud. Apply to become an affiliate or community ambassador.':isRanking?'See monthly referral candidates and choose whether to join the anonymous ranking.':'Share BabiesIQ Cloud with your friends and help them discover affordable Linux hosting. Track your invitations from one dashboard.')}</p>
     <p className={`rounded-xl border px-3 py-2 text-xs leading-6 ${active?'border-primary/25 bg-primary/5':'border-amber-500/25 bg-amber-500/5'}`}>{t(active?'Invite friends, earn FREE VPS rewards, and aim for the top of the leaderboard! Every verified first purchase brings you closer to your next reward.':'Check first-purchase discount eligibility at checkout. Free VPS claims are not active yet.')}</p>
-    <div className="flex flex-wrap gap-3"><Link className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground" to={destination}>{t('Get started')} <span aria-hidden="true" className="ms-2">↗</span></Link><Link className="inline-flex min-h-12 items-center justify-center rounded-xl border px-5 text-sm font-medium hover:bg-muted" to="/docs/invite-user">{t('How it works')}</Link></div>
+    <div className="flex flex-wrap gap-3"><Link className="inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground" to={destination}>{t(isPartner?'Submit application':isRanking?'Open leaderboard':'Invite and share')} <span aria-hidden="true" className="ms-2">↗</span></Link><Link className="inline-flex min-h-12 items-center justify-center rounded-xl border px-5 text-sm font-medium hover:bg-muted" to={guide}>{t('How it works')}</Link></div>
    </div>
    <img className="mx-auto h-auto w-full max-w-sm" src={asset(isPartner?'growth-partner':isRanking?'rewards-trophy':'rewards-hero')} width={isPartner||isRanking?64:440} height={isPartner||isRanking?64:300} alt="" decoding="async"/>
   </header>

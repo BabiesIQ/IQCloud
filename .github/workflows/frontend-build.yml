@@ -19,7 +19,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Reward navigation tests
-        run: node --test tests/reward-navigation.test.mjs tests/auth-navigation.test.mjs tests/locale-coverage.test.mjs tests/cookie-consent.test.mjs
+        run: node --test tests/reward-navigation.test.mjs tests/auth-navigation.test.mjs tests/locale-coverage.test.mjs tests/cookie-consent.test.mjs tests/referral-capture.test.mjs
       - name: Build
         run: npm run build
 

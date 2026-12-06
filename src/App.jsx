@@ -11,7 +11,7 @@ import { LocaleProvider, useLocale } from '@/i18n/LocaleProvider';
 import LanguageSelector from '@/components/LanguageSelector';
 import { getPreferences, updatePreferences } from '@/config/runtime.config';
 import { apiRequest } from '@/services/apiClient';
-import { captureReferral, clearReferral } from '@/services/referralCapture';
+import { captureReferral, clearReferral, referralSignupPath } from '@/services/referralCapture';
 import {isProtectedPath,safeAuthDestination,restoreAuthDestination,clearAuthDestination,pendingAuthDestination} from '@/services/authNavigation';
 import SessionGate from '@/components/SessionGate';
 import CookieConsent from '@/components/CookieConsent';
@@ -196,30 +196,48 @@ const ReferralOverview=lazy(()=>import('@/pages/ReferralOverview'));
 const RewardsPublic=lazy(()=>import('@/pages/RewardsPublic'));
 const RewardsDocs=lazy(()=>import('@/pages/RewardsDocs'));
 const CookiePolicy=lazy(()=>import('@/pages/CookiePolicy'));
-function AuthComplete(){const navigate=useNavigate(),location=useLocation();useEffect(()=>{const target=restoreAuthDestination(new URLSearchParams(location.search).get('next'));clearReferral();clearAuthDestination();window.dispatchEvent(new Event('iqcloud:auth-changed'));navigate(target,{replace:true})},[location.search,navigate]);return <main className="p-6" role="status">Signing in…</main>}
+function AuthComplete(){const navigate=useNavigate(),location=useLocation();useEffect(()=>{const params=new URLSearchParams(location.search);const target=restoreAuthDestination(params.get('next'));if(params.get('referral_skipped')==='1'){try{sessionStorage.setItem('iqcloud:referral-notice','1')}catch{}}clearReferral();clearAuthDestination();window.dispatchEvent(new Event('iqcloud:auth-changed'));navigate(target,{replace:true})},[location.search,navigate]);return <main className="p-6" role="status">Signing in…</main>}
 function RewardPage({children}){const {t}=useLocale();return <Suspense fallback={<main className="p-6" role="status">{t('Loading…')}</main>}>{children}</Suspense>}
 function Auth({ signup = false }) {
   const navigate = useNavigate();
+  const location=useLocation();
+  const {t}=useLocale();
+  const [referral,setReferral]=useState(()=>captureReferral(location.search));
+  const [preview,setPreview]=useState(null);
+  const [previewError,setPreviewError]=useState(false);
+  const [previewRevision,setPreviewRevision]=useState(0);
+  useEffect(()=>{
+    if(!signup||!referral)return;
+    const controller=new AbortController();
+    setPreview(null);setPreviewError(false);
+    apiRequest('/api/v1/referrals/preview?ref='+encodeURIComponent(referral),{signal:controller.signal})
+      .then(value=>{if(!controller.signal.aborted)setPreview(value)})
+      .catch(()=>{if(!controller.signal.aborted)setPreviewError(true)});
+    return()=>controller.abort();
+  },[signup,referral,previewRevision]);
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [verificationPending, setVerificationPending] = useState(false);
   const [code, setCode] = useState('');
+  const [notice,setNotice]=useState(()=>new URLSearchParams(location.search).get('referral_skipped')==='1');
   const googleError = new URLSearchParams(window.location.search).get('google_error');
   const googleMessages = { unavailable: 'Google sign-in is not configured yet.', account_exists: 'This email already belongs to an account.', link_verification_required: 'For non-Gmail addresses, additional verification is required before linking an existing account.', account_conflict: 'This account is already connected to another Google identity. Contact support.', expired_state: 'Google sign-in expired. Please try again.', invalid_request: 'Google sign-in could not be verified. Please retry.', unverified_email: 'Google did not confirm a verified email.', authorization_failed: 'Google authorization failed.' };
   const requestedNext=safeAuthDestination(new URLSearchParams(window.location.search).get('next'))||(googleError?pendingAuthDestination():'');
   const nextPath=restoreAuthDestination(requestedNext);
   const nextQuery=requestedNext?'?next='+encodeURIComponent(requestedNext):'';
-  const startGoogle=()=>{const ref=captureReferral();const prefs=getPreferences();const query=new URLSearchParams({lang:prefs.language,completion:'1'});if(ref)query.set('ref',ref);if(requestedNext)query.set('next',requestedNext);try{if(requestedNext)sessionStorage.setItem('iqcloud:rewards-return',requestedNext)}catch{}window.location.assign(prefs.apiBaseUrl+'/api/v1/auth/google/start?'+query)};
+  const referralBlocked=signup&&!!referral&&!verificationPending&&(!preview||!preview.valid||preview.browserUsed);
+  function withoutReferral(){clearReferral();setReferral('');setPreview(null);setPreviewError(false);setError('');navigate('/signup'+nextQuery,{replace:true})}
+  const startGoogle=()=>{if(referralBlocked)return;const ref=signup?referral:'';const prefs=getPreferences();const query=new URLSearchParams({lang:prefs.language,completion:'1'});if(ref)query.set('ref',ref);if(requestedNext)query.set('next',requestedNext);try{if(requestedNext)sessionStorage.setItem('iqcloud:rewards-return',requestedNext)}catch{}window.location.assign(prefs.apiBaseUrl+'/api/v1/auth/google/start?'+query)};
   async function submit(e) {
-    e.preventDefault(); setBusy(true); setError('');
+    e.preventDefault(); if(referralBlocked)return; setBusy(true); setError('');
     try {
       if (signup) {
         if (verificationPending) {
           const result = await apiRequest('/api/v1/auth/signup/verify', { method: 'POST', body: { email: form.email, code } });
-          if (result.ok) { clearReferral(); navigate('/login'+nextQuery); return; }
+          if (result.ok) { clearReferral(); navigate('/login'+nextQuery+(result.referralSkipped?(nextQuery?'&':'?')+'referral_skipped=1':'')); return; }
         } else {
-          await apiRequest('/api/v1/auth/signup/start', { method: 'POST', body: {...form,referralCode:captureReferral()} });
+          await apiRequest('/api/v1/auth/signup/start', { method: 'POST', body: {...form,referralCode:referral} });
           setVerificationPending(true);
         }
         return;
@@ -229,12 +247,20 @@ function Auth({ signup = false }) {
       clearAuthDestination();
       window.dispatchEvent(new Event('iqcloud:auth-changed'));
       navigate(nextPath);
-    } catch (e) { setError(e.message || 'Request failed'); } finally { setBusy(false); }
+    } catch (e) { if(e.details?.code==='referral_browser_used')setPreview(old=>({...old,valid:true,browserUsed:true}));setError(e.message || 'Request failed'); } finally { setBusy(false); }
   }
   return <main className="mx-auto max-w-md px-5 py-20">
     <button onClick={() => navigate(-1)} className="mb-8 text-sm text-muted-foreground">← Back</button>
     <h1 className="text-3xl font-semibold">{signup ? 'Create your cloud account' : 'Welcome back'}</h1>
     <p className="mt-2 text-muted-foreground">BabiesIQ Cloud account security</p>
+    {notice&&<p role="status" className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">{t('Your account was created without a referral because its eligibility could not be confirmed.')}</p>}
+    {signup&&referral&&<section data-no-reveal className="mt-5 rounded-2xl border border-primary/25 bg-primary/5 p-4 space-y-3" aria-live="polite">
+      <div className="flex items-center gap-3"><img src="/assets/referral-gift.svg" width="42" height="42" alt=""/><div><p className="font-semibold">{t('You have been invited')}</p>{preview?.valid&&<p className="text-sm text-muted-foreground">{t('Invited by')}: <strong data-no-translate className="text-foreground">{preview.inviterName||'BabiesIQ Cloud'}</strong></p>}</div></div>
+      {preview?.valid&&preview.discountActive&&!preview.browserUsed&&<p className="text-sm font-medium text-primary">{t('10% first-purchase referral discount')}</p>}
+      {preview?.browserUsed?<div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm"><p className="font-semibold">{t('Referral already used on this browser')}</p><p className="mt-1">{t('Another account has already used a referral in this browser. Sign in to that account or create a new account without referral benefits.')}</p></div>:previewError?<p className="text-sm text-amber-600">{t('Unable to verify this invitation.')} <button type="button" className="underline" onClick={()=>setPreviewRevision(v=>v+1)}>{t('Retry')}</button></p>:preview&&!preview.valid?<p className="text-sm text-amber-600">{t('This referral link is no longer valid.')}</p>:!preview?<p role="status" className="text-sm">{t('Checking referral eligibility…')}</p>:null}
+      {!verificationPending&&<button type="button" onClick={withoutReferral} className="text-sm font-medium text-primary underline underline-offset-4">{t('Continue without referral')}</button>}
+      {preview?.browserUsed&&<Link to={'/login'+nextQuery} className="block text-sm font-medium text-primary">{t('Sign in to existing account')}</Link>}
+    </section>}
     <form onSubmit={submit} className="mt-8 space-y-4">
       {signup && verificationPending && <p className="rounded-xl border p-3 text-sm">Enter the 6-digit verification code sent to your email. It expires in 5 minutes.</p>}
       {verificationPending && <label className="block text-sm">Verification code<input inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required className="mt-1 w-full rounded-xl border bg-background p-3" value={code} onChange={e=>setCode(e.target.value.replace(/\\D/g,''))}/></label>}
@@ -244,11 +270,11 @@ function Auth({ signup = false }) {
       <PasswordField label="Password" minLength={signup ? 12 : undefined} autoComplete={signup ? 'new-password' : 'current-password'} value={form.password} onChange={e=>setForm({...form,password:e.target.value})}/>
       </>}
       {error && <p role="alert" className="text-sm text-amber-600">{error}</p>}
-      <button disabled={busy} className="w-full rounded-xl bg-primary p-3 font-medium text-primary-foreground">{signup ? (verificationPending ? 'Verify email' : 'Send verification code') : 'Sign in'}</button>
+      <button disabled={busy||referralBlocked} className="w-full rounded-xl bg-primary p-3 font-medium text-primary-foreground disabled:opacity-50">{signup ? (verificationPending ? 'Verify email' : 'Send verification code') : 'Sign in'}</button>
     </form>
     <div className="mt-5">
       <div className="mb-4 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border"/><span>or continue with</span><span className="h-px flex-1 bg-border"/></div>
-      <button type="button" onClick={startGoogle} className="flex w-full items-center justify-center gap-3 rounded-xl border bg-background px-4 py-3 text-sm font-medium hover:bg-muted" aria-label="Continue with Google"><span className="font-bold text-lg text-blue-500">G</span> Continue with Google</button>
+      <button type="button" disabled={referralBlocked||verificationPending} onClick={startGoogle} className="disabled:opacity-50 flex w-full items-center justify-center gap-3 rounded-xl border bg-background px-4 py-3 text-sm font-medium hover:bg-muted" aria-label="Continue with Google"><span className="font-bold text-lg text-blue-500">G</span> Continue with Google</button>
       {googleError && <p role="alert" className="mt-3 text-sm text-amber-600">{googleMessages[googleError] || 'Google sign-in failed. Please retry.'}</p>}
     </div>
     <div className="mt-5 flex justify-between text-sm"><Link to={(signup?'/login':'/signup')+nextQuery}>{signup?'Sign in instead':'Create account'}</Link><Link to={"/forgot-password"+nextQuery}>Forgot password?</Link></div>
@@ -263,7 +289,10 @@ function StatusPage({ title }) {
 function Shell() {
   const location=useLocation();
   const navigate=useNavigate();
-  useEffect(()=>{captureReferral(location.search);if(location.pathname==='/dashboard'){try{const saved=sessionStorage.getItem('iqcloud:rewards-return');sessionStorage.removeItem('iqcloud:rewards-return');const destination=safeAuthDestination(saved==='1'?'/dashboard/rewards':saved);if(destination){const target=restoreAuthDestination(destination);clearReferral();clearAuthDestination();navigate(target,{replace:true});}}catch{}}},[location.pathname,location.search,navigate]);
+  const {t}=useLocale();
+  const [referralNotice,setReferralNotice]=useState(false);
+  useEffect(()=>{try{if(sessionStorage.getItem("iqcloud:referral-notice")==="1"){sessionStorage.removeItem("iqcloud:referral-notice");setReferralNotice(true)}}catch{}},[location.pathname]);
+  useEffect(()=>{const referralTarget=referralSignupPath(location.search);captureReferral(location.search);if(referralTarget&&location.pathname==='/' ){navigate(referralTarget,{replace:true});return}if(location.pathname==='/dashboard'){try{const saved=sessionStorage.getItem('iqcloud:rewards-return');sessionStorage.removeItem('iqcloud:rewards-return');const destination=safeAuthDestination(saved==='1'?'/dashboard/rewards':saved);if(destination){const target=restoreAuthDestination(destination);clearReferral();clearAuthDestination();navigate(target,{replace:true});}}catch{}}},[location.pathname,location.search,navigate]);
   if(location.pathname==='/admin'||location.pathname.startsWith('/admin/')){
     return <div className="iq-admin-root min-h-screen"><PageSEO/><RewardPage><Routes>
       <Route path="/admin/login" element={<AdminLogin/>}/>
@@ -315,7 +344,7 @@ function Shell() {
     <Route path="/instances" element={<Navigate to="/dashboard" replace/>}/>
     <Route path="*" element={<main className="mx-auto max-w-3xl px-5 py-16"><h1 className="text-3xl font-semibold">Page not found</h1><Link to="/" className="mt-4 inline-block text-primary">Back to home</Link></main>}/>
   </Routes>;
-  return <div className="iq-shell min-h-screen bg-background text-foreground"><PageSEO/><Header/><SiteMotion><RewardPage>{isProtectedPath(location.pathname)?<SessionGate>{content}</SessionGate>:content}</RewardPage></SiteMotion><LanguageSelector/><footer className="flex flex-wrap items-center justify-center gap-2 border-t px-5 py-8 pb-20 text-center text-xs text-muted-foreground"><Link to="/hosting/linux-vps-hosting" className="underline underline-offset-2">Hosting guides</Link><span aria-hidden="true">·</span><BrandLogo size={26} className="h-7 w-7" />© {new Date().getFullYear()} BabiesIQ Cloud <button type="button" className="underline underline-offset-2" onClick={openCookiePreferences}>Cookie preferences</button></footer><Toaster position="top-right" richColors/></div>;
+  return <div className="iq-shell min-h-screen bg-background text-foreground"><PageSEO/><Header/>{referralNotice&&<div role="status" className="mx-auto max-w-4xl rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-sm">{t("Your account was created without a referral because its eligibility could not be confirmed.")} <button type="button" className="underline" onClick={()=>setReferralNotice(false)}>{t("Close")}</button></div>}<SiteMotion><RewardPage>{isProtectedPath(location.pathname)?<SessionGate>{content}</SessionGate>:content}</RewardPage></SiteMotion><LanguageSelector/><footer className="flex flex-wrap items-center justify-center gap-2 border-t px-5 py-8 pb-20 text-center text-xs text-muted-foreground"><Link to="/hosting/linux-vps-hosting" className="underline underline-offset-2">Hosting guides</Link><span aria-hidden="true">·</span><BrandLogo size={26} className="h-7 w-7" />© {new Date().getFullYear()} BabiesIQ Cloud <button type="button" className="underline underline-offset-2" onClick={openCookiePreferences}>Cookie preferences</button></footer><Toaster position="top-right" richColors/></div>;
 }
 export default function App() {
   return <ThemeProvider><LocaleProvider><BrowserRouter><Shell/><SupportLauncher/><CookieConsent/></BrowserRouter></LocaleProvider></ThemeProvider>;
