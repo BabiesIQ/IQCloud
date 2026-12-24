@@ -35,7 +35,7 @@ export default function ReferralOverview() {
  }
  return <main className="mx-auto max-w-4xl space-y-5 px-5 py-12">
   <nav className="flex flex-wrap gap-3 text-sm"><Link className="text-muted-foreground" to="/dashboard">{t('Dashboard')}</Link><Link className="text-primary" to="/rewards">{t('Free VPS rewards')}</Link><Link className="text-primary" to="/docs/invite-user">{t('Invitation guide')}</Link></nav>
-  <div className="flex items-center gap-4"><img src="/assets/referral-gift.svg" width="64" height="64" alt="" aria-hidden="true"/><div><h1 className="text-2xl font-semibold">{t('Referral program')}</h1><p className="text-sm text-muted-foreground">{t('Referral program preview')}</p></div></div>
+  <div className="flex items-center gap-4"><img src={import.meta.env.BASE_URL + "assets/referral-gift.svg"} width="64" height="64" alt="" aria-hidden="true"/><div><h1 className="text-2xl font-semibold">{t('Referral program')}</h1><p className="text-sm text-muted-foreground">{t('Referral program preview')}</p></div></div>
   {!data&&!error&&<p role="status">{t('Loading…')}</p>}
   {error&&<p role="alert" className="text-amber-600">{t(error)}</p>}
   {data&&<>

@@ -10,7 +10,7 @@ export default function BrandLogo({ size = 36, className = '', decorative = true
       onDragStart={blockMediaMenu}
     >
       <img
-        src="/babiesiq-cloud-logo.svg"
+        src={import.meta.env.BASE_URL + "babiesiq-cloud-logo.svg"}
         width={size}
         height={size}
         alt={decorative ? '' : 'BabiesIQ Cloud logo'}

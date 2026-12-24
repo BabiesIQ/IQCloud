@@ -44,6 +44,7 @@ const HostingGuide=lazy(()=>import('@/pages/HostingGuide'));
 function Header() {
   const {t} = useLocale();
   const [account, setAccount] = useState(null);
+  const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [networkMenuOpen, setNetworkMenuOpen] = useState(false);
   const [domainsMenuOpen,setDomainsMenuOpen] = useState(false);
@@ -136,13 +137,13 @@ function Header() {
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
         <div className="flex min-w-0 items-center gap-3">
-          <button type="button" onClick={() => setMenuOpen(value => !value)} aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} aria-controls="cloud-navigation" className={'iq-hamburger flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-background/90 text-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2' + (menuOpen ? ' is-active' : '')}>
+          <button type="button" onClick={() => setMenuOpen(value => !value)} aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} aria-controls="cloud-navigation" className={'spotlight-item iq-hamburger flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-background/90 text-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2' + (menuOpen ? ' is-active' : '')}>
             <span aria-hidden="true" className="iq-hamburger-bars"><span/><span/><span/></span>
           </button>
           <Link className="flex min-w-0 items-center gap-1.5 text-sm font-semibold tracking-tight sm:gap-2 sm:text-lg" to="/" aria-label="BabiesIQ Cloud home" onContextMenu={event => event.preventDefault()}><BrandLogo size={36} className="h-9 w-9 sm:h-10 sm:w-10" /><span className="min-w-0 truncate whitespace-nowrap">BabiesIQ Cloud</span></Link>
         </div>
         <div className="flex shrink-0 items-center gap-2 text-sm">
-          {account && <Link to="/notifications" aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'} title="Notifications" className="relative flex h-10 w-10 items-center justify-center rounded-xl border hover:bg-muted">
+          {account && <Link to="/notifications" aria-current={pathname === "/notifications" ? "page" : undefined} aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'} title="Notifications" className="spotlight-item relative flex h-10 w-10 items-center justify-center rounded-xl border hover:bg-muted">
             <Bell size={19} aria-hidden="true" />
             {unreadCount > 0 && <span className="absolute -right-1 -top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[10px] font-semibold text-black">{unreadCount > 99 ? '99+' : unreadCount}</span>}
           </Link>}
@@ -152,7 +153,7 @@ function Header() {
               {isDark ? <MoonStar key="night" size={17} strokeWidth={2} className="iq-theme-icon" aria-hidden="true" /> : <SunDim key="day" size={18} strokeWidth={2} className="iq-theme-icon" aria-hidden="true" />}
             </span>
           </button>
-          {!account && <Link to="/login" className="rounded-xl border px-3 py-2">Log in</Link>}
+          {!account && <Link to="/login" aria-current={pathname === "/login" ? "page" : undefined} className="spotlight-item rounded-xl border px-3 py-2">Log in</Link>}
         </div>
       </nav>
       <RewardsGiftLauncher/>
@@ -164,13 +165,13 @@ function Header() {
           <div className="flex min-w-0 items-center gap-2.5"><BrandLogo size={42} className="h-11 w-11" /><div className="min-w-0"><p className="truncate font-semibold">BabiesIQ Cloud</p><p className="mt-1 truncate text-xs text-muted-foreground">{account ? (account.email || 'My account') : 'Cloud hosting platform'}</p></div></div>
           <button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu" className="rounded-lg border px-3 py-2">✕</button>
         </div>
-        <div className="flex-1 space-y-1 overflow-y-auto p-3">
+        <div className="spotlight-list flex-1 space-y-1 overflow-y-auto p-3">
                     <div className="mt-2 rounded-xl border border-primary/20 bg-primary/5">
-            <button type="button" onClick={toggleDomainMenu} aria-expanded={domainsMenuOpen} aria-controls="cloud-domains-submenu" className="flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold hover:bg-muted">
+            <button type="button" onClick={toggleDomainMenu} aria-expanded={domainsMenuOpen} aria-controls="cloud-domains-submenu" className="spotlight-item flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold hover:bg-muted">
               <span className="flex items-center gap-3"><NavIcon name="domains" size={30}/>{t('Domains')}</span>
               <span aria-hidden="true">{domainsMenuOpen?'▾':'▸'}</span>
             </button>
-            {domainsMenuOpen&&<div id="cloud-domains-submenu" className="iq-submenu-enter space-y-1 border-t px-3 py-2">
+            {domainsMenuOpen&&<div id="cloud-domains-submenu" className="spotlight-list iq-submenu-enter space-y-1 border-t px-3 py-2">
               {account?<Link to="/domains" onClick={()=>setMenuOpen(false)} className="block rounded-lg px-4 py-3 text-sm font-semibold hover:bg-muted">All my VPS domains</Link>:<Link to="/login" onClick={()=>setMenuOpen(false)} className="block rounded-lg px-4 py-3 text-sm font-semibold hover:bg-muted">Sign in to manage your domains</Link>}
               {domainServersLoading&&<p role="status" className="px-4 py-2 text-xs text-muted-foreground">Loading VPS list…</p>}
               {domainServersError&&<div className="px-4 py-2 text-xs text-red-500">{domainServersError} <button type="button" onClick={refreshDomainServers} className="ml-2 underline">Retry</button></div>}
@@ -178,10 +179,10 @@ function Header() {
               {account&&domainServers.map(({instance,number})=><Link key={instance._id} to={'/domains/'+encodeURIComponent(instance._id)} onClick={()=>setMenuOpen(false)} className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm hover:bg-muted"><span aria-hidden="true">▣</span><span className="min-w-0 flex-1 truncate">Instance {number} · {instance.os==='ubuntu-22'?'Ubuntu 22':instance.os==='ubuntu-26'?'Ubuntu 26':instance.os==='debian-12'?'Debian 12':'Ubuntu 24'}</span><span aria-hidden="true">›</span></Link>)}
             </div>}
           </div>
-          {menuItems.map(item => <Link key={item.to} to={item.to} onClick={() => setMenuOpen(false)} className="iq-menu-link flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium hover:bg-muted focus-visible:bg-muted"><NavIcon name={item.icon} size={30}/>{t(item.label)}</Link>)}
+          {menuItems.map(item => <Link key={item.to} to={item.to} aria-current={pathname === item.to ? "page" : undefined} onClick={() => setMenuOpen(false)} className="iq-menu-link flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium hover:bg-muted focus-visible:bg-muted"><NavIcon name={item.icon} size={30}/>{t(item.label)}</Link>)}
           {account&&<div className="mt-2 rounded-xl border">
-           <button type="button" onClick={()=>setNetworkMenuOpen(v=>!v)} aria-expanded={networkMenuOpen} className="flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold hover:bg-muted"><span className="flex items-center gap-3"><NavIcon name="networking" size={30}/>{t('Networking')}</span><span aria-hidden="true">{networkMenuOpen?'▾':'▸'}</span></button>
-           {networkMenuOpen&&<div className="iq-submenu-enter space-y-1 border-t px-3 py-2"><Link onClick={()=>setMenuOpen(false)} to="/dashboard/networking/ports?tab=inbound" className="block rounded-lg px-4 py-3 text-sm hover:bg-muted">Inbound · HTTP ports</Link><Link onClick={()=>setMenuOpen(false)} to="/dashboard/networking/ports?tab=outbound" className="block rounded-lg px-4 py-3 text-sm hover:bg-muted">Outbound · Connections</Link></div>}
+           <button type="button" onClick={()=>setNetworkMenuOpen(v=>!v)} aria-expanded={networkMenuOpen} className="spotlight-item flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold hover:bg-muted"><span className="flex items-center gap-3"><NavIcon name="networking" size={30}/>{t('Networking')}</span><span aria-hidden="true">{networkMenuOpen?'▾':'▸'}</span></button>
+           {networkMenuOpen&&<div className="spotlight-list iq-submenu-enter space-y-1 border-t px-3 py-2"><Link onClick={()=>setMenuOpen(false)} to="/dashboard/networking/ports?tab=inbound" className="block rounded-lg px-4 py-3 text-sm hover:bg-muted">Inbound · HTTP ports</Link><Link onClick={()=>setMenuOpen(false)} to="/dashboard/networking/ports?tab=outbound" className="block rounded-lg px-4 py-3 text-sm hover:bg-muted">Outbound · Connections</Link></div>}
           </div>}
         </div>
         <div className="border-t p-3">
@@ -228,7 +229,7 @@ function Auth({ signup = false }) {
   const nextQuery=requestedNext?'?next='+encodeURIComponent(requestedNext):'';
   const referralBlocked=signup&&!!referral&&!verificationPending&&(!preview||!preview.valid||preview.browserUsed);
   function withoutReferral(){clearReferral();setReferral('');setPreview(null);setPreviewError(false);setError('');navigate('/signup'+nextQuery,{replace:true})}
-  const startGoogle=()=>{if(referralBlocked)return;const ref=signup?referral:'';const prefs=getPreferences();const query=new URLSearchParams({lang:prefs.language,completion:'1'});if(ref)query.set('ref',ref);if(requestedNext)query.set('next',requestedNext);try{if(requestedNext)sessionStorage.setItem('iqcloud:rewards-return',requestedNext)}catch{}window.location.assign(prefs.apiBaseUrl+'/api/v1/auth/google/start?'+query)};
+  const startGoogle=()=>{if(referralBlocked)return;const ref=signup?referral:'';const prefs=getPreferences();const query=new URLSearchParams({lang:prefs.language,completion:'1'});if(ref)query.set('ref',ref);if(requestedNext)query.set('next',requestedNext);try{if(requestedNext)sessionStorage.setItem('iqcloud:rewards-return',requestedNext)}catch{}(window.top || window).location.assign(prefs.apiBaseUrl+'/api/v1/auth/google/start?'+query)};
   async function submit(e) {
     e.preventDefault(); if(referralBlocked)return; setBusy(true); setError('');
     try {
@@ -255,7 +256,7 @@ function Auth({ signup = false }) {
     <p className="mt-2 text-muted-foreground">BabiesIQ Cloud account security</p>
     {notice&&<p role="status" className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">{t('Your account was created without a referral because its eligibility could not be confirmed.')}</p>}
     {signup&&referral&&<section data-no-reveal className="mt-5 rounded-2xl border border-primary/25 bg-primary/5 p-4 space-y-3" aria-live="polite">
-      <div className="flex items-center gap-3"><img src="/assets/referral-gift.svg" width="42" height="42" alt=""/><div><p className="font-semibold">{t('You have been invited')}</p>{preview?.valid&&<p className="text-sm text-muted-foreground">{t('Invited by')}: <strong data-no-translate className="text-foreground">{preview.inviterName||'BabiesIQ Cloud'}</strong></p>}</div></div>
+      <div className="flex items-center gap-3"><img src={import.meta.env.BASE_URL + "assets/referral-gift.svg"} width="42" height="42" alt=""/><div><p className="font-semibold">{t('You have been invited')}</p>{preview?.valid&&<p className="text-sm text-muted-foreground">{t('Invited by')}: <strong data-no-translate className="text-foreground">{preview.inviterName||'BabiesIQ Cloud'}</strong></p>}</div></div>
       {preview?.valid&&preview.discountActive&&!preview.browserUsed&&<p className="text-sm font-medium text-primary">{t('10% first-purchase referral discount')}</p>}
       {preview?.browserUsed?<div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm"><p className="font-semibold">{t('Referral already used on this browser')}</p><p className="mt-1">{t('Another account has already used a referral in this browser. Sign in to that account or create a new account without referral benefits.')}</p></div>:previewError?<p className="text-sm text-amber-600">{t('Unable to verify this invitation.')} <button type="button" className="underline" onClick={()=>setPreviewRevision(v=>v+1)}>{t('Retry')}</button></p>:preview&&!preview.valid?<p className="text-sm text-amber-600">{t('This referral link is no longer valid.')}</p>:!preview?<p role="status" className="text-sm">{t('Checking referral eligibility…')}</p>:null}
       {!verificationPending&&<button type="button" onClick={withoutReferral} className="text-sm font-medium text-primary underline underline-offset-4">{t('Continue without referral')}</button>}
@@ -291,6 +292,17 @@ function Shell() {
   const navigate=useNavigate();
   const {t}=useLocale();
   const [referralNotice,setReferralNotice]=useState(false);
+  useEffect(() => {
+    if (window.parent === window) return;
+    const open = ({ detail }) => {
+      const url = new URL(detail.href, window.location.origin);
+      const path = url.pathname.slice(import.meta.env.BASE_URL.length - 1);
+      navigate(path + url.search + url.hash, { replace: detail.replace });
+    };
+    window.addEventListener('babiesiq:navigate', open);
+    window.dispatchEvent(new Event('babiesiq:router-ready'));
+    return () => window.removeEventListener('babiesiq:navigate', open);
+  }, [navigate]);
   useEffect(()=>{try{if(sessionStorage.getItem("iqcloud:referral-notice")==="1"){sessionStorage.removeItem("iqcloud:referral-notice");setReferralNotice(true)}}catch{}},[location.pathname]);
   useEffect(()=>{const referralTarget=referralSignupPath(location.search);captureReferral(location.search);if(referralTarget&&location.pathname==='/' ){navigate(referralTarget,{replace:true});return}if(location.pathname==='/dashboard'){try{const saved=sessionStorage.getItem('iqcloud:rewards-return');sessionStorage.removeItem('iqcloud:rewards-return');const destination=safeAuthDestination(saved==='1'?'/dashboard/rewards':saved);if(destination){const target=restoreAuthDestination(destination);clearReferral();clearAuthDestination();navigate(target,{replace:true});}}catch{}}},[location.pathname,location.search,navigate]);
   if(location.pathname==='/admin'||location.pathname.startsWith('/admin/')){
@@ -344,8 +356,31 @@ function Shell() {
     <Route path="/instances" element={<Navigate to="/dashboard" replace/>}/>
     <Route path="*" element={<main className="mx-auto max-w-3xl px-5 py-16"><h1 className="text-3xl font-semibold">Page not found</h1><Link to="/" className="mt-4 inline-block text-primary">Back to home</Link></main>}/>
   </Routes>;
+  const accountMode = location.pathname === '/signup' ? 'signup' : location.pathname === '/login' ? 'login' : '';
+  if (accountMode && document.documentElement.dataset.platformService === 'cloud') {
+    return <div className="platform-auth-stage">
+      <PageSEO/>
+      <div className="platform-auth-card" data-auth-mode={accountMode}>
+        <div className="platform-auth-form">{content}</div>
+        <aside className="platform-auth-panel" aria-label="BabiesIQ Cloud">
+          <div className="platform-auth-brand">
+            <BrandLogo size={44}/>
+            <span>BabiesIQ Cloud</span>
+            <strong>{accountMode === 'signup' ? 'Make room for your next project.' : 'Back to your cloud.'}</strong>
+          </div>
+        </aside>
+      </div>
+      <LanguageSelector/>
+      <Toaster position="top-right" richColors/>
+    </div>;
+  }
   return <div className="iq-shell min-h-screen bg-background text-foreground"><PageSEO/><Header/>{referralNotice&&<div role="status" className="mx-auto max-w-4xl rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-sm">{t("Your account was created without a referral because its eligibility could not be confirmed.")} <button type="button" className="underline" onClick={()=>setReferralNotice(false)}>{t("Close")}</button></div>}<SiteMotion><RewardPage>{isProtectedPath(location.pathname)?<SessionGate>{content}</SessionGate>:content}</RewardPage></SiteMotion><LanguageSelector/><footer className="flex flex-wrap items-center justify-center gap-2 border-t px-5 py-8 pb-20 text-center text-xs text-muted-foreground"><Link to="/hosting/linux-vps-hosting" className="underline underline-offset-2">Hosting guides</Link><span aria-hidden="true">·</span><BrandLogo size={26} className="h-7 w-7" />© {new Date().getFullYear()} BabiesIQ Cloud <button type="button" className="underline underline-offset-2" onClick={openCookiePreferences}>Cookie preferences</button></footer><Toaster position="top-right" richColors/></div>;
 }
+function StandaloneSupport() {
+  const { pathname } = useLocation();
+  return <SupportLauncher pathname={pathname} />;
+}
+
 export default function App() {
-  return <ThemeProvider><LocaleProvider><BrowserRouter><Shell/><SupportLauncher/><CookieConsent/></BrowserRouter></LocaleProvider></ThemeProvider>;
+  return <ThemeProvider><LocaleProvider><BrowserRouter basename={import.meta.env.BASE_URL}><Shell/>{window.parent === window && <StandaloneSupport/>}<CookieConsent/></BrowserRouter></LocaleProvider></ThemeProvider>;
 }

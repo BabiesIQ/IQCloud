@@ -19,7 +19,7 @@ export default function RewardsGiftLauncher(){
    <span className="iq-rewards-celebration" aria-hidden="true">
     <span className="iq-rewards-halo"/>
     {confetti.map(([x,y,r,c,d],i)=><i key={i} className="iq-rewards-confetti" style={{'--burst-x':x+'px','--burst-y':y+'px','--burst-rotation':r+'deg','--burst-color':c,'--burst-delay':d+'s'}}/>)}
-    <img className="iq-rewards-gift-icon" src="/assets/referral-gift.svg" width="30" height="30" alt=""/>
+    <img className="iq-rewards-gift-icon" src={import.meta.env.BASE_URL + "assets/referral-gift.svg"} width="30" height="30" alt=""/>
    </span>
    <span className="iq-rewards-gift-label">{t('Free VPS rewards')}</span>
    <span className="iq-rewards-gift-status">{t(status)}</span>

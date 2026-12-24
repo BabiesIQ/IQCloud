@@ -12,6 +12,8 @@ function SocialIcon({kind}){
  if(kind==='github')return <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M12 .9A11.1 11.1 0 0 0 8.49 22.5c.56.1.77-.24.77-.53v-2.09c-3.15.69-3.81-1.34-3.81-1.34-.51-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.15 1.73 1.15 1 .1.2 1.39 2.73.99.1-.73.4-1.23.74-1.52-2.51-.29-5.15-1.26-5.15-5.57 0-1.23.44-2.24 1.15-3.04-.12-.28-.5-1.45.1-3.01 0 0 .94-.3 3.06 1.16a10.6 10.6 0 0 1 5.57 0c2.12-1.44 3.05-1.16 3.05-1.16.61 1.56.23 2.73.11 3.01.72.8 1.14 1.81 1.14 3.04 0 4.32-2.64 5.28-5.16 5.57.41.36.78 1.06.78 2.13v3.15c0 .3.2.64.78.53A11.11 11.11 0 0 0 12 .9Z"/></svg>;
  return <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M21.43 3.38a1.1 1.1 0 0 0-1.16-.14L2.72 10.58c-.93.4-.9 1.3.04 1.59l4.79 1.5 1.72 5.36c.3.96 1.17 1.13 1.84.43l2.54-2.67 4.93 3.61c.78.57 1.71.17 1.86-.78l2.3-15.1c.1-.65-.12-1.04-.7-1.14-.21-.03-.41-.03-.61 0Zm-3.19 3.48-8.53 7.83-.3 2.64-1.2-3.79 10.03-6.68Z"/></svg>;
 }
+const musicUrl = import.meta.env.BASE_URL === '/cloud/' ? '/music/' : 'https://babiesiq.tech';
+
 export default function MusicEcosystem(){
  const {t}=useLocale();
  return <section aria-labelledby="babiesiq-music-heading" className="border-t border-border px-4 py-14 sm:px-6 sm:py-20">
@@ -26,7 +28,7 @@ export default function MusicEcosystem(){
       </div>
       <div className="flex items-center gap-4">
        <span className="iq-protected-icon inline-flex shrink-0" onContextMenu={e=>e.preventDefault()} onDragStart={e=>e.preventDefault()}>
-        <img src="/assets/brands/babiesiq-music-api.svg?v=baby-headphones-2" alt="" width="90" height="90" decoding="async" draggable={false} className="pointer-events-none size-[78px] object-contain drop-shadow-[0_10px_22px_rgba(40,225,209,.22)] sm:size-[90px]"/>
+        <img src={import.meta.env.BASE_URL + "assets/brands/babiesiq-music-api.svg"} alt="" width="90" height="90" decoding="async" draggable={false} className="pointer-events-none size-[78px] object-contain drop-shadow-[0_10px_22px_rgba(40,225,209,.22)] sm:size-[90px]"/>
        </span>
        <div className="min-w-0">
         <p className="text-[11px] font-semibold uppercase tracking-[.20em] text-cyan-200/80">{t('Our music developer platform')}</p>
@@ -41,10 +43,10 @@ export default function MusicEcosystem(){
        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[.06] px-3 py-1.5"><Clapperboard size={13}/>{t('Video streaming')}</span>
        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[.06] px-3 py-1.5"><Code2 size={13}/>{t('Developer APIs')}</span>
       </div>
-      <a href="https://babiesiq.tech" target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-300 to-cyan-300 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_8px_24px_rgba(40,220,190,.25)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300">
+      <a href={musicUrl} className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-300 to-cyan-300 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_8px_24px_rgba(40,220,190,.25)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-300">
        {t('Explore Music API')}<ArrowUpRight size={18} aria-hidden="true"/>
       </a>
-      <a href="https://babiesiq.tech" target="_blank" rel="noopener noreferrer" className="ml-0 mt-3 inline-flex items-center gap-1 text-xs font-medium text-cyan-200 underline-offset-4 hover:underline sm:ml-4" data-no-translate>babiesiq.tech <ArrowUpRight size={13}/></a>
+      <a href={musicUrl} className="ml-0 mt-3 inline-flex items-center gap-1 text-xs font-medium text-cyan-200 underline-offset-4 hover:underline sm:ml-4" data-no-translate>babiesiq.tech <ArrowUpRight size={13}/></a>
      </div>
      <div aria-hidden="true" className="hidden items-center justify-center md:flex">
       <div className="iq-music-orbit relative grid size-40 place-items-center rounded-full border border-violet-300/30 bg-white/[.05] shadow-[0_0_80px_rgba(102,117,250,.18)]">

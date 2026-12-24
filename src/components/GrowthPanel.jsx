@@ -59,7 +59,7 @@ export default function GrowthPanel({initialTab='wallet'}){
   }catch(e){setError(e.message)}finally{setBusy(false)}
  }
  return <section className="space-y-4" aria-label={t('Growth and loyalty')}>
-  <div className="flex items-center gap-3"><img src="/assets/growth-wallet.svg" width="44" height="44" alt=""/><div><h2 className="text-xl font-semibold">{t('Growth and loyalty')}</h2><p className="text-sm text-muted-foreground">{t('Program preview')}</p></div></div>
+  <div className="flex items-center gap-3"><img src={import.meta.env.BASE_URL + "assets/growth-wallet.svg"} width="44" height="44" alt=""/><div><h2 className="text-xl font-semibold">{t('Growth and loyalty')}</h2><p className="text-sm text-muted-foreground">{t('Program preview')}</p></div></div>
   <div className="flex flex-wrap gap-2" aria-label={t('Growth sections')}>
    {[[ 'wallet','Cloud wallet'],['leaderboard','Monthly leaderboard'],['partners','Partner programs']].map(([id,label])=><button type="button" key={id} aria-pressed={tab===id} onClick={()=>{navigate('/dashboard/rewards?tab='+id,{replace:true});setError('')}} className={'rounded-lg border px-3 py-2 text-sm '+(tab===id?'bg-primary/10 border-primary text-primary':'hover:bg-muted')}>{t(label)}</button>)}
   </div>
@@ -76,7 +76,7 @@ export default function GrowthPanel({initialTab='wallet'}){
    {!ranking?<p role="status">{t('Loading…')}</p>:ranking.rows.length===0?<p className="text-sm text-muted-foreground">{t('No eligible participants yet.')}</p>:<div className="divide-y">{ranking.rows.map(r=><div key={r.alias} className="flex items-center gap-3 py-2 text-sm"><span className="w-6 tabular-nums">{r.rank}</span><span className="flex-1 font-medium">{r.alias}</span><span className="tabular-nums">{r.candidates}</span></div>)}</div>}
   </div>}
   {tab==='partners'&&<div className={panel+' space-y-4'}>
-   <div className="flex gap-3 items-center"><img src="/assets/growth-partner.svg" alt="" width="44" height="44"/><div><h3 className="font-semibold">{t('Affiliate and community ambassador')}</h3><p className="text-sm text-muted-foreground">{t('Applications are reviewed by our team. Commission and payouts are not active.')}</p></div></div>
+   <div className="flex gap-3 items-center"><img src={import.meta.env.BASE_URL + "assets/growth-partner.svg"} alt="" width="44" height="44"/><div><h3 className="font-semibold">{t('Affiliate and community ambassador')}</h3><p className="text-sm text-muted-foreground">{t('Applications are reviewed by our team. Commission and payouts are not active.')}</p></div></div>
    {data?.partners?.map(p=><div key={p.id} className="rounded-lg border p-3 text-sm"><div className="flex justify-between gap-2"><span className="font-medium">{t(p.kind==='affiliate'?'Affiliate':'Ambassador')}</span><span>{t(p.status==='pending'?'Pending':p.status==='approved'?'Approved':'Rejected')}</span></div><p className="mt-1 break-all text-xs text-muted-foreground">{p.channel}</p></div>)}
    <form onSubmit={apply} className="space-y-3">
     <label className="block text-sm">{t('Choose a program')}<select value={kind} onChange={e=>setKind(e.target.value)} className="mt-1 w-full rounded-lg border bg-background p-2"><option value="affiliate">{t('Affiliate')}</option><option value="ambassador">{t('Ambassador')}</option></select></label>

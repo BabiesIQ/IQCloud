@@ -23,10 +23,16 @@ export function ThemeProvider({ children }) {
     const sync = () => setTheme(getPreferences().theme);
     window.addEventListener('iqcloud:preferences', sync);
     window.addEventListener('storage', sync);
-    return () => { window.removeEventListener('iqcloud:preferences', sync); window.removeEventListener('storage', sync); };
+    window.addEventListener('babiesiq:theme-changed', sync);
+    return () => {
+      window.removeEventListener('iqcloud:preferences', sync);
+      window.removeEventListener('storage', sync);
+      window.removeEventListener('babiesiq:theme-changed', sync);
+    };
   }, []);
 
   useLayoutEffect(() => {
+    if (document.documentElement.dataset.platformTheme) return;
     writeStoredTheme(theme);
 
     const apply = () => {

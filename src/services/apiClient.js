@@ -14,7 +14,7 @@ function normalizeVisibleMessages(value, visible = false) {
   return value;
 }
 import { APP_RUNTIME_DEFAULTS, getPreferences } from '@/config/runtime.config';
-import {isProtectedPath} from '@/services/authNavigation';
+import {appPathname,isProtectedPath} from '@/services/authNavigation';
 
 export async function apiRequest(path, { method = 'GET', body, headers = {}, signal } = {}) {
   if (!path.startsWith('/') || path.startsWith('//')) throw Error('API path must be relative');
@@ -28,7 +28,7 @@ export async function apiRequest(path, { method = 'GET', body, headers = {}, sig
   const data = normalizeVisibleMessages(raw);
   // Ignore responses from a page the customer already left. A failed
   // password reauthentication must not be mistaken for an expired session.
-  if(response.status===401&&!signal?.aborted&&!path.startsWith('/api/v1/admin/')&&requestPage===window.location.pathname+window.location.search&&isProtectedPath(window.location.pathname)){
+  if(response.status===401&&!signal?.aborted&&!path.startsWith('/api/v1/admin/')&&requestPage===window.location.pathname+window.location.search&&isProtectedPath(appPathname())){
    const reason=String(data?.error||'').trim();
    if(path==='/api/v1/auth/me'||/^(unauthorized|login required|please sign in|session expired|authentication required|invalid session|not authenticated)[.!]?$/i.test(reason))window.dispatchEvent(new Event('iqcloud:session-expired'));
   }

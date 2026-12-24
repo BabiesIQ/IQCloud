@@ -142,7 +142,7 @@ export default function ServerCheckout(){
     throw Error('PayPal provided an untrusted checkout URL. No payment was opened.');
    }
    setOrder(result);setPaymentUncertain(true);
-   window.location.assign(link.toString());
+   (window.top || window).location.assign(link.toString());
   }catch(e){setError(e.message||'PayPal checkout unavailable');busy.current=false;setPaying(false)}
  }
  async function pay(){

@@ -154,12 +154,18 @@ export default function Docs(){
 
   return <div id="developer-api" className="mx-auto max-w-6xl space-y-7 px-4 py-10 sm:px-6 sm:py-14">
     <header className="space-y-4">
+      {import.meta.env.BASE_URL === "/cloud/" && (
+        <nav className="docs-services spotlight-pill spotlight-list" aria-label="Documentation by service">
+          <a href="/music/docs">Music API</a>
+          <a href="/cloud/docs" aria-current="page">Cloud API</a>
+        </nav>
+      )}
       <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-bold text-primary"><ApperIcon name="Code2" size={15}/> BabiesIQ Cloud • Developer API</div>
-      <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">Developer API documentation</h1>
+      <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl">Cloud API Documentation</h1>
       <p className="max-w-3xl text-sm leading-7 text-muted-foreground sm:text-base">Complete integration guide for Telegram bots, Discord bots and websites. Get Linux VPS prices, create a Razorpay or PayPal hosted payment link, and securely confirm payment before delivering VPS login details.</p>
       <div className="flex flex-wrap items-center gap-2"><code className="rounded-lg border border-border px-3 py-2 text-xs">{BASE}</code><Copy value={BASE} title="Copy base URL"/></div>
       <div className="flex flex-wrap gap-2"><Link to="/docs/invite-user" className="rounded-lg border px-3 py-2 text-sm text-primary">Invitation guide</Link><Link to="/docs/rewards-api" className="rounded-lg border px-3 py-2 text-sm text-primary">Rewards API documentation</Link></div>
-      <nav aria-label="API documentation sections" className="flex flex-wrap gap-2">{nav.map(([url,text])=><a key={url} href={url} className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">{text}</a>)}</nav>
+      <nav aria-label="API documentation sections" className="spotlight-list flex flex-wrap gap-2">{nav.map(([url,text])=><a key={url} href={url} className="rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">{text}</a>)}</nav>
     </header>
     <div className="grid gap-3 sm:grid-cols-3">
       {[

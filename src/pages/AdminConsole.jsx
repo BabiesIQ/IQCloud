@@ -137,13 +137,13 @@ export default function AdminDashboard(){
  const stats=overview||{};
  return <div className="min-h-screen bg-background text-foreground">
   <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur-xl"><div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-   <div className="flex min-w-0 items-center gap-2.5"><img src="/assets/admin-workspace.svg" alt="" width="43" height="43"/><div className="min-w-0"><p className="truncate text-sm font-bold sm:text-lg">BabiesIQ Cloud <span className="text-emerald-500">/ Admin</span></p><p className="text-xs text-muted-foreground">Owner dashboard</p></div></div>
+   <div className="flex min-w-0 items-center gap-2.5"><img src={import.meta.env.BASE_URL + "assets/admin-workspace.svg"} alt="" width="43" height="43"/><div className="min-w-0"><p className="truncate text-sm font-bold sm:text-lg">BabiesIQ Cloud <span className="text-emerald-500">/ Admin</span></p><p className="text-xs text-muted-foreground">Owner dashboard</p></div></div>
    <div className="flex items-center gap-2"><p className="hidden text-right text-[11px] text-muted-foreground sm:block">{admin.email}<span className="block">Expires {when(admin.expiresAt)}</span></p><Button kind="ghost" onClick={()=>load(tab,page,query)}><RefreshCw size={17}/></Button><Button kind="ghost" onClick={logout}><LogOut size={17}/><span className="hidden sm:inline">Log out</span></Button></div>
   </div></header>
   <div className="mx-auto grid max-w-7xl gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:py-7">
    <aside className="self-start rounded-2xl border border-border bg-card p-2 lg:sticky lg:top-24">
     <p className="hidden px-3 py-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground lg:block">Administration</p>
-    <nav aria-label="Admin navigation" className="flex gap-1 overflow-x-auto lg:flex-col">{SECTIONS.map(item=><button key={item.id} type="button" onClick={()=>changeTab(item.id)} className={'inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium transition '+(tab===item.id?'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300':'text-muted-foreground hover:bg-muted hover:text-foreground')}><item.icon size={17}/>{item.label}</button>)}</nav>
+    <nav aria-label="Admin navigation" className="spotlight-list flex gap-1 overflow-x-auto lg:flex-col">{SECTIONS.map(item=><button key={item.id} type="button" aria-current={tab===item.id?"location":undefined} onClick={()=>changeTab(item.id)} className={'inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium transition '+(tab===item.id?'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300':'text-muted-foreground hover:bg-muted hover:text-foreground')}><item.icon size={17}/>{item.label}</button>)}</nav>
     <p className="hidden border-t border-border px-3 py-4 text-xs leading-5 text-muted-foreground lg:block">Admin-only data. Sessions expire after 24 hours and sensitive actions are audited.</p>
    </aside>
    <main className="min-w-0 space-y-5">

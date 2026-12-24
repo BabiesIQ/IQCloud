@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:platform": "node scripts/serve-platform.mjs",
     "build": "vite build && node scripts/generate-seo.mjs && node scripts/verify-seo.mjs",
     "preview": "vite preview"
   },

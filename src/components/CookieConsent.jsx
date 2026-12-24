@@ -17,7 +17,7 @@ export default function CookieConsent(){
  function commit(a,m){setChoice(saveCookieConsent({analytics:a,marketing:m}));setOpen(false);setCustom(false)}
  if(!open||admin)return null;
  return <aside className="iq-cookie-consent" aria-label={t('Cookie preferences')}>
-  <div className="iq-cookie-heading"><img src="/assets/privacy-cookie.svg" width="24" height="24" alt=""/><h2>{t('Your privacy matters')}</h2></div>
+  <div className="iq-cookie-heading"><img src={import.meta.env.BASE_URL + "assets/privacy-cookie.svg"} width="24" height="24" alt=""/><h2>{t('Your privacy matters')}</h2></div>
   <p className="iq-cookie-copy">{t('We use essential cookies and browser storage for security and preferences. Optional analytics and marketing require your permission.')}</p>
   {custom&&<div className="iq-cookie-options"><label><input type="checkbox" checked disabled/>{t('Essential (always active)')}</label><label><input type="checkbox" checked={analytics} onChange={e=>setAnalytics(e.target.checked)}/>{t('Analytics cookies')}</label><label><input type="checkbox" checked={marketing} onChange={e=>setMarketing(e.target.checked)}/>{t('Marketing cookies')}</label><p>{t('No optional trackers are currently installed.')}</p></div>}
   <div className="iq-cookie-actions"><button type="button" onClick={()=>commit(false,false)}>{t('Reject optional')}</button><button type="button" onClick={()=>commit(true,true)}>{t('Accept all')}</button></div>

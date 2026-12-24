@@ -2,7 +2,7 @@ import {Link} from 'react-router-dom';
 import {useLocale} from '@/i18n/LocaleProvider';
 import {useRewardCampaign} from '@/services/rewardCampaign';
 const tiers=[[5,1,1],[10,2,2],[25,4,4],[50,8,8]];
-const asset=name=>'/assets/'+name+'.svg';
+const asset=name=>import.meta.env.BASE_URL+'assets/'+name+'.svg';
 const steps=[
  ['rewards-share','Share your invitation','Open your rewards dashboard and copy your personal referral link.'],
  ['rewards-verify','Bring paying customers','Invite new customers who sign up and make a genuine VPS purchase. Verified captured payments count immediately.'],

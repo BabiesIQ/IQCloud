@@ -12,7 +12,7 @@ export default function NavIcon({ name, size = 28, className = '' }) {
       onDragStart={blockMediaMenu}
     >
       <img
-        src={'/assets/nav/' + name + '.svg'}
+        src={import.meta.env.BASE_URL + 'assets/nav/' + name + '.svg'}
         width={size}
         height={size}
         alt=""

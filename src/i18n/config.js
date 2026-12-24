@@ -1,5 +1,6 @@
 
 
+export const LANGUAGE_STORAGE_KEY = "babiesiq:language";
 export const LANGUAGE_CODES = Object.freeze("en hi es fr de pt it nl ru uk pl tr ar fa ur he zh ja ko bn ta te ml kn gu mr pa ne si th vi id ms tl sw am ha yo zu af fr-CA es-MX pt-BR zh-TW sv no da fi el cs sk hu ro bg hr sr sl et lv lt".split(" "));
 export const LANGUAGE_GROUPS = Object.freeze({
  en:"US",hi:"IN",es:"ES",fr:"FR",de:"DE",pt:"PT",it:"IT",nl:"NL",ru:"RU",uk:"UA",pl:"PL",tr:"TR",
@@ -29,7 +30,10 @@ export function canonicalLanguage(value){
  const tag=String(value||"").trim().replaceAll("_","-");
  if(/^zh-(?:Hant|TW|HK|MO)(?:-|$)/i.test(tag))return "zh-TW";
  if(/^zh-(?:Hans|CN|SG)(?:-|$)/i.test(tag))return "zh";
- if(LANGUAGE_CODES.includes(tag))return tag;
+ if(/^fil(?:-|$)/i.test(tag))return "tl";
+ if(/^(?:nb|nn)(?:-|$)/i.test(tag))return "no";
+ const exact=LANGUAGE_CODES.find(code=>code.toLowerCase()===tag.toLowerCase());
+ if(exact)return exact;
  const short=tag.split("-")[0].toLowerCase();
  return LANGUAGE_CODES.includes(short)?short:"en";
 }

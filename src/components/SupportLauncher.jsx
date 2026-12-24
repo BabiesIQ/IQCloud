@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import { Headset, X } from 'lucide-react';
 import './support-launcher.css';
 
@@ -141,8 +140,7 @@ function bubbleOffsets(position, viewport) {
   ];
 }
 
-export default function SupportLauncher() {
-  const { pathname } = useLocation();
+export default function SupportLauncher({ pathname }) {
   const rootRef = useRef(null);
   const gestureRef = useRef(null);
   const ignoreClickRef = useRef(false);

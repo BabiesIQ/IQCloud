@@ -1,6 +1,6 @@
 import {createContext,useContext,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {getPreferences,updatePreferences} from '@/config/runtime.config';
-import {RTL_LANGUAGES,currencyForCountry,priceLocale} from '@/i18n/config';
+import {LANGUAGE_STORAGE_KEY,RTL_LANGUAGES,currencyForCountry,priceLocale} from '@/i18n/config';
 import {translateUI,isKnownTranslationOf,translationCompleteness} from '@/i18n/translations';
 import {apiRequest} from '@/services/apiClient';
 
@@ -100,7 +100,7 @@ export function LocaleProvider({children}){
     const remote=reply?.language;
     if(!remote)return;
     let explicit=false;
-    try{const local=JSON.parse(localStorage.getItem('iqcloud:preferences:v1')||'{}');explicit=typeof local.language==='string'&&!!local.language}catch{}
+    try{const local=JSON.parse(localStorage.getItem('iqcloud:preferences:v1')||'{}');explicit=(typeof local.language==='string'&&!!local.language)||Boolean(localStorage.getItem(LANGUAGE_STORAGE_KEY))}catch{}
     const localLanguage=getPreferences().language;
     if(explicit){
      if(remote!==localLanguage)await apiRequest('/api/v1/auth/language',{method:'POST',body:{language:localLanguage}});
@@ -118,13 +118,15 @@ export function LocaleProvider({children}){
  },[]);
  useEffect(()=>{
   const sendLanguage=(event)=>{
+   if(event?.type==='storage'&&(event.key!==LANGUAGE_STORAGE_KEY||!document.documentElement.dataset.platformService))return;
    const current=event?.detail?.language||getPreferences().language;
    if(current===lastSyncedLanguage.current)return;
    lastSyncedLanguage.current=current;
    apiRequest('/api/v1/auth/language',{method:'POST',body:{language:current}}).catch(()=>{});
   };
   window.addEventListener('iqcloud:preferences',sendLanguage);
-  return()=>window.removeEventListener('iqcloud:preferences',sendLanguage);
+  window.addEventListener('storage',sendLanguage);
+  return()=>{window.removeEventListener('iqcloud:preferences',sendLanguage);window.removeEventListener('storage',sendLanguage);};
  },[]);
  useEffect(()=>{
   

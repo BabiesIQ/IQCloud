@@ -25,7 +25,11 @@ export function safeAuthDestination(raw,{local=false}={}){
  out.sort();
  return canonical+(out.size?'?'+out.toString():'');
 }
-export function currentDestination(){return window.location.pathname+window.location.search}
+export function appPathname(pathname=window.location.pathname){
+ const prefix=(import.meta.env?.BASE_URL||'/').replace(/\/$/,'');
+ return prefix&&(pathname===prefix||pathname.startsWith(prefix+'/'))?pathname.slice(prefix.length)||'/':pathname;
+}
+export function currentDestination(){return appPathname()+window.location.search}
 export function pendingAuthDestination(){
  try{const saved=JSON.parse(sessionStorage.getItem(STORE)||'null');if(saved&&Date.now()-saved.at<30*60*1000&&Date.now()>=saved.at)return safeAuthDestination(saved.destination)}catch{}
  return '';
