@@ -49,7 +49,7 @@ function ConnectionDetails({item,connection}){
   {command&&<button type="button" onClick={()=>copy(command,'ssh command')} className="mt-3 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium"><Copy size={14}/> Copy SSH command</button>}
   {usesSharedRoot&&<div className="mt-4 rounded-xl border border-primary/20 bg-background p-3">
    <p className="text-xs font-semibold">BabiesIQ SSH Gateway</p>
-   <p className="mt-2 text-xs text-muted-foreground">All VPSs use the same host, port and username <strong>root</strong>. Your VPS ID selects your own server.</p>
+   <p className="mt-2 text-xs text-muted-foreground">Use the port shown above and sign in as <strong>root</strong>. Your VPS ID selects your server.</p>
    <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs text-muted-foreground">Your VPS ID</span><code className="font-semibold">{gateway.vpsId}</code><button type="button" className="rounded border p-2" aria-label="Copy VPS ID" onClick={()=>copy(gateway.vpsId,'VPS ID')}><Copy size={14}/></button></div>
    <p className="mt-3 text-xs text-muted-foreground">At the SSH password prompt or in your app’s password field, enter</p>
    <div className="mt-2 flex flex-wrap items-center gap-2"><code className="min-w-0 flex-1 break-all text-xs">{passwordExample}</code><button type="button" className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold" aria-label="Copy Password Example" onClick={()=>copy(passwordExample,'password example')}><Copy size={14}/> Copy Password Example</button></div>
