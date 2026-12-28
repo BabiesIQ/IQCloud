@@ -1,3 +1,4 @@
+import { adminRoute } from '../platform/admin-routes.js';
 import { spawn } from 'node:child_process';
 import { readFile, mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -105,6 +106,20 @@ async function handle(request, response) {
     destination.pathname = '/cloud' + url.pathname;
     destination.search = url.search;
     response.writeHead(307, { Location: destination.href, 'Cache-Control': 'no-store' }).end();
+    return;
+  }
+  const admin = adminRoute(url.pathname, url.search);
+  if (admin) {
+    if (admin.pathname !== url.pathname || admin.search !== url.search) {
+      response.writeHead(307, { Location: admin.pathname + admin.search, 'Cache-Control': 'no-store' }).end();
+      return;
+    }
+    response.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    response.setHeader('X-Frame-Options', 'DENY');
+    response.setHeader('Content-Security-Policy', "frame-ancestors 'none'; form-action 'self'; base-uri 'self'");
+    response.setHeader('Referrer-Policy', 'no-referrer');
+    const html = await readFile(join(output, admin.app, 'index.html'), 'utf8');
+    send(response, request, 200, types['.html'], html.replace(/<title>.*?<\/title>/i, '<title>BabiesIQ Admin</title>'));
     return;
   }
   const pathname = decodeURIComponent(url.pathname);
